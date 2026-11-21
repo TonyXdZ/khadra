@@ -10,23 +10,79 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import os
+import sys
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse_lazy
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def env_bool(name, default=False):
+    """Read a boolean environment variable.
+
+    Values like 'False', '0' and 'no' are properly parsed instead of being
+    treated as truthy strings (a classic Django deployment footgun).
+    """
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def env_list(name, default=()):
+    """Read a comma separated environment variable into a list."""
+    value = os.getenv(name)
+    if not value:
+        return list(default)
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
+# Load a local .env file when present (docker-compose injects env_file instead).
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - dotenv is an optional convenience
+    pass
+else:
+    load_dotenv(BASE_DIR / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = env_bool('DEBUG', default=False)
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        # Explicitly insecure key, only ever used for local development.
+        SECRET_KEY = 'django-insecure-khadra-local-development-key'
+    else:
+        raise ImproperlyConfigured(
+            'Set DJANGO_SECRET_KEY to a long random value before running with DEBUG=False.'
+        )
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG')
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'])
 
-ALLOWED_HOSTS = []
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+# HTTPS / cookie hardening. Only enabled outside of DEBUG and outside the test
+# runner (which forces DEBUG=False but talks plain HTTP to the test client).
+TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
+if not DEBUG and not TESTING:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
 
 
 # Application definition
@@ -55,6 +111,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -76,6 +133,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'users.context_processors.account',
+                'notifications.context_processors.notifications',
             ],
         },
     },
@@ -122,7 +181,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = os.getenv('DJANGO_TIME_ZONE', 'Africa/Algiers')
 
 USE_I18N = True
 
@@ -139,9 +198,23 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static/'),
 ]
 
+# WhiteNoise serves collected static files under gunicorn/daphne in production.
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if DEBUG or TESTING else
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
 #Media root and url for user uploaded files
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.getenv('DJANGO_MEDIA_ROOT', os.path.join(BASE_DIR, 'media'))
 MEDIA_URL = '/media/'
 
 # Default primary key field type
@@ -165,8 +238,17 @@ LOGIN_REDIRECT_URL = reverse_lazy('profile')
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 #Email backend configs
-if DEBUG:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '25'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', default=False)
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Khadra <no-reply@khadra.dz>')
 
 
 # Spatial data paths for prod and for automated tests
@@ -192,6 +274,10 @@ TEST_SPATIAL_LAYER_PATHS = {
 # Leaflet configs 
 # https://django-leaflet.readthedocs.io/en/latest/templates.html#configuration
 
+# Use OpenTopoMap (free, no API key required, allows hotlinking) instead of
+# raw OSM tile.openstreetmap.org which blocks direct hotlinking.
+# See: https://osm.wiki/Blocked and https://opentopomap.org/
+
 LEAFLET_CONFIG = {
     'DEFAULT_CENTER': (28.0339, 1.6596),  # Latitude and Longitude of Algeria
     'DEFAULT_ZOOM': 5,
@@ -200,6 +286,10 @@ LEAFLET_CONFIG = {
     'SCALE': None,
     'ATTRIBUTION_PREFIX': 'Khadra',
     'RESET_VIEW': False,
+    'TILES': [
+        ('OpenTopoMap', 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+         'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'),
+    ],
     'PLUGINS': {
         'forms': {
             'auto-include': True
@@ -215,7 +305,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [os.environ.get('REDIS_URL'),],
+            "hosts": [os.getenv('REDIS_URL', 'redis://localhost:6379/0')],
         },
     },
 }
@@ -223,14 +313,51 @@ CHANNEL_LAYERS = {
 # Celery Configs
 # https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html
 
-CELERY_BROKER_URL = os.getenv('REDIS_URL')
-CELERY_RESULT_BACKEND = os.getenv('REDIS_URL')
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL') or os.getenv('REDIS_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND') or CELERY_BROKER_URL
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
-CELERY_TIMEZONE = 'UTC'
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ALWAYS_EAGER = env_bool('CELERY_TASK_ALWAYS_EAGER', default=False)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 # Initiative configs
 
 INITIATIVE_REVIEW_DURATION = 7 # The initiative will be under review for 7 days
 MIN_INITIATIVE_REVIEWS_REQUIRED = 5 # Minimum required reviews (votes)
+
+# Manager promotion (upgrade request) configs
+
+UPGRADE_REQUEST_REVIEW_DURATION = 7 # Upgrade requests are voted on for 7 days
+MIN_UPGRADE_REVIEWS_REQUIRED = 3 # Minimum required manager reviews (votes)
+
+# Logging: make request errors visible when running under gunicorn/daphne.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.getenv('DJANGO_LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
