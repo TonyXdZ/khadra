@@ -34,8 +34,7 @@ phonenumbers==9.0.8
 pilkit==3.0
 pillow==11.3.0
 prompt_toolkit==3.0.51
-psycopg==3.2.9
-psycopg-binary==3.2.9
+psycopg2-binary==2.9.10
 pyasn1==0.6.1
 pyasn1_modules==0.4.2
 pycparser==2.22
@@ -56,3 +55,9 @@ urllib3==2.5.0
 vine==5.1.0
 wcwidth==0.2.13
 zope.interface==8.0.1
+channels-redis==4.2.1
+python-dotenv==1.1.1
+whitenoise==6.9.0
+pytest==8.3.4
+pytest-django==4.9.0
+factory-boy==3.3.1

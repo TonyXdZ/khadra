@@ -1,15 +1,18 @@
 FROM python:3.11-slim
 
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
-# Install system deps
-RUN apt-get update && apt-get install -y \
-    binutils libproj-dev gdal-bin \
-    postgis postgresql-client \
+# GeoDjango needs GDAL/GEOS/PROJ at runtime. The PostGIS server packages are
+# not needed inside the application image (the database runs as its own
+# service), so they are no longer installed here.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    binutils \
+    gdal-bin \
+    libgeos-dev \
+    libproj-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Set work directory
 WORKDIR /app
 
 COPY requirements.txt /app/

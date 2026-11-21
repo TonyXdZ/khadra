@@ -48,5 +48,20 @@ echo "✅ Redis is available."
 echo "Running migrations..."
 python manage.py migrate
 
+# Collect static files (served by WhiteNoise in production). Skipped in DEBUG
+# so the dev bind-mount does not end up with root-owned staticfiles/ on the host.
+if [ "${DEBUG:-False}" = "True" ]; then
+    echo "DEBUG=True: skipping collectstatic (runserver serves static files)."
+else
+    echo "Collecting static files..."
+    python manage.py collectstatic --no-input
+fi
+
+# Load the Algeria country/city boundaries. The command is idempotent and
+# prints a message when the data already exists; without it a fresh install
+# cannot create profiles or initiatives (Country.objects.get(iso2='DZ')).
+echo "Loading spatial layers (DZ)..."
+python manage.py load_spatial_layers DZ
+
 echo "Starting the server..."
 exec "$@"
