@@ -1,62 +1,56 @@
-{% extends "core/base.html" %}
-{% load static i18n crispy_forms_tags %}
-{% get_current_language as LANGUAGE_CODE %}
+{% extends 'core/base.html' %}
+{% load static crispy_forms_tags %}
 
-{% block title %}{% trans "Login to Khadra" %}{% endblock title %}
+{% block title %}Log in to Khadra{% endblock title %}
 
 {% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card border-0 shadow-lg">
-                <div class="card-header bg-white py-4">
-                    <div class="text-center text-success mb-3">
-                        <i class="fas fa-user-lock fa-4x"></i>
-                    </div>
-                    <h3 class="card-title text-center">{% trans "Welcome Back to Khadra" %}</h3>
-                    <p class="text-center text-muted mt-2">
-                        {% trans "Together, let's make Algeria green again! 🌳🇩🇿" %}
-                    </p>
-                </div>
-                
-                <div class="card-body px-4 py-5">
-                    <form method="POST" class="mt-3">
-                        {% csrf_token %}
-                        {{ form|crispy }}
-                        
-                        <div class="text-center mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">
-                                <i class="fas fa-sign-in-alt mr-2"></i>
-                                {% trans "Login" %}
-                            </button>
-                        </div>
-                        
-                        <div class="text-center mt-3">
-                            <a href="{% url 'account_reset_password' %}" class="text-decoration-none">
-                                {% trans "Forgot your password?" %}
-                            </a>
-                        </div>
-                    </form>
-                    
-                    <div class="text-center mt-5 pt-3 border-top">
-                        <p class="mb-2">{% trans "Don't have an account yet?" %}</p>
-                        <a href="{% url 'account_signup' %}" class="btn btn-outline-primary btn-lg px-5">
-                            <i class="fas fa-user-plus mr-2"></i>
-                            {% trans "Create Account" %}
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="card-footer bg-light text-center py-3">
-                    <small class="text-muted">
-                        {% trans "By logging in, you agree to our" %}
-                        <a href="#" class="text-decoration-none">{% trans "Terms of Service" %}</a> 
-                        {% trans "and" %}
-                        <a href="#" class="text-decoration-none">{% trans "Privacy Policy" %}</a>
-                    </small>
-                </div>
-            </div>
+<main style="max-width: 1040px; margin: 40px auto; padding: 0 20px; box-sizing: border-box;">
+  <div style="display: flex; flex-wrap: wrap; border-radius: 28px; overflow: hidden; background: #FFFFFF; border: 1px solid #DCE6D2">
+
+    <!-- Welcome panel -->
+    <section style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; background: #0F2A1D; color: #EAF2E4; padding: clamp(28px, 5vw, 48px); display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">Welcome back</div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Together, let's make Algeria green again.</h1>
+        <p style="margin: 0; color: #B9CDBE; max-width: 36ch">Log in to find planting sites, join an initiative and follow your contributions.</p>
+      </div>
+      <svg viewBox="0 0 400 150" aria-hidden="true" style="display: block; width: 100%; height: auto; max-width: 440px">
+        <defs>
+          <g id="pine"><rect x="-4" y="-30" width="8" height="30" fill="#5B4A3A"></rect><polygon points="0,-110 -40,-35 40,-35" fill="#2E8B4E"></polygon><polygon points="0,-135 -32,-72 32,-72" fill="#47A464"></polygon><polygon points="0,-158 -22,-105 22,-105" fill="#6BBF6E"></polygon></g>
+          <g id="round"><rect x="-5" y="-55" width="10" height="55" fill="#5B4A3A"></rect><circle cx="0" cy="-78" r="36" fill="#2E8B4E"></circle><circle cx="-12" cy="-86" r="20" fill="#47A464"></circle></g>
+        </defs>
+        <g class="tree" style="animation-delay: .1s"><use href="#round" transform="translate(40 140) scale(.8)"></use></g>
+        <g class="tree" style="animation-delay: .25s"><use href="#pine" transform="translate(120 140) scale(.95)"></use></g>
+        <g class="tree" style="animation-delay: .4s"><use href="#round" transform="translate(205 140)"></use></g>
+        <g class="tree" style="animation-delay: .55s"><use href="#pine" transform="translate(290 140) scale(1.1)"></use></g>
+        <g class="tree" style="animation-delay: .7s"><use href="#round" transform="translate(365 140) scale(.8)"></use></g>
+        <path d="M0 140H400" stroke="#1E6B3A" stroke-width="4"></path>
+      </svg>
+    </section>
+
+    <!-- Form -->
+    <section style="flex: 1 1 380px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 5vw, 48px); display: flex; flex-direction: column; gap: 22px; justify-content: center">
+      <div>
+        <h2 style="margin: 0 0 4px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.9rem; letter-spacing: -0.02em">Log in</h2>
+        <p style="margin: 0; color: #3F5547">Use the email and password you signed up with.</p>
+      </div>
+      <form method="POST" action="{% url 'account_login' %}" style="display: flex; flex-direction: column; gap: 18px">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="field mb-3">
+          <a href="{% url 'account_reset_password' %}" class="text-muted">Forgot your password?</a>
         </div>
+
+        <button type="submit" class="btn btn-dark w-100" style="min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 12px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block;"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"></path><path d="M8 8l-4 4 4 4M4 12h11"></path></svg>
+          <span style="line-height: 1;">Log in</span>
+        </button>
+      </form>
+      <div style="border-top: 1px solid #DCE6D2; padding-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <span style="color: #3F5547">Don't have an account yet?</span>
+        <a class="btn btn-line" href="{% url 'account_signup' %}" style="min-height: 44px; padding: 0 20px">Create account</a>
+      </div>
+      <p style="margin: 0; font-size: 0.85rem; color: #44594B">By logging in, you agree to our <a href="#" style="text-decoration: underline">Terms of Service</a> and <a href="#" style="text-decoration: underline">Privacy Policy</a>.</p>
     </div>
-</div>
+  </main>
 {% endblock content %}

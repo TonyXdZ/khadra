@@ -1,31 +1,75 @@
 {% extends "core/base.html" %}
-{% load static i18n crispy_forms_tags %}
-{% get_current_language as LANGUAGE_CODE %}
-{% block title %}{% trans "Welcome to Khadra, Lets make Algeria green again." %}{% endblock title %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Sign up for Khadra{% endblock title %}
+
 {% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h2 class="text-center mt-4">Welcome to Khadra</h2>
-            <div class="form-container m-3 m-md-4 m-lg-5"> <!-- Responsive margins -->
-                <form method="POST">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    <!-- Submit Button -->
-                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4 mb-4">
-                    <button type="submit" class="btn btn-success btn-lg px-5">{% trans "Sign up" %}</button>
-                </div>
-                </form>
-                
-                <hr>
-                <div class="container mt-4">
-                    <p>{% trans "Already have an account?" %}  <a href="{% url 'account_login' %}">{% trans "Login here" %}</a></p>
-                    <p class="mt-2">{% trans "By registering, you agree to our" %} <a href="#">{% trans "Terms of Service" %}</a> {% trans "and" %} <a href="#">{% trans "Privacy Policy" %}</a></p>
-                </div>
-                
-                
-            </div>
+<main style="max-width: 1040px; margin: 40px auto; padding: 0 20px; box-sizing: border-box;">
+  <div style="display: flex; flex-wrap: wrap; border-radius: 28px; overflow: hidden; background: #FFFFFF; border: 1px solid #DCE6D2">
+
+    <!-- Left Info Panel -->
+    <section style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; background: #1E6B3A; color: #FFFFFF; padding: clamp(28px, 5vw, 48px); display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #CFE6BE">Join the community</div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Welcome to Khadra.</h1>
+        <p style="margin: 0; color: #E3F0E4; max-width: 36ch">Create your account in a minute and start planting with people near you.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"></path><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"></path><path d="M12 12c0-2.5-2-4.5-5-4.5 0 2.5 2 4.5 5 4.5Z"></path></svg>
+          </div>
+          <div style="min-width: 0">
+            <div style="font-weight: 600">Join with one click</div>
+            <div style="color: #E3F0E4; font-size: 0.95rem">Pick a planting initiative and sign up for it.</div>
+          </div>
         </div>
-    </div>
-</div>
+
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          </div>
+          <div style="min-width: 0">
+            <div style="font-weight: 600">Find sites near you</div>
+            <div style="color: #E3F0E4; font-size: 0.95rem">Sites are shown by distance from your city.</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z"></path><path d="M10 21h4"></path></svg>
+          </div>
+          <div style="min-width: 0">
+            <div style="font-weight: 600">Stay in the loop</div>
+            <div style="color: #E3F0E4; font-size: 0.95rem">Get notified when an initiative starts or ends.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Signup Form Panel -->
+    <section style="flex: 1 1 380px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 5vw, 48px); display: flex; flex-direction: column; gap: 22px; justify-content: center">
+      <div>
+        <h2 style="margin: 0 0 4px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.9rem; letter-spacing: -0.02em">Create your account</h2>
+        <p style="margin: 0; color: #3F5547">Next you will add a few details about yourself.</p>
+      </div>
+
+      <form method="POST" action="{% url 'account_signup' %}" style="display: flex; flex-direction: column; gap: 18px">
+        {% csrf_token %}
+        {{ form|crispy }}
+
+        <button class="btn btn-solid w-100" type="submit" style="min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: #1E6B3A; color: #FFFFFF; border-radius: 999px;">
+          <span style="line-height: 1;">Sign up</span>
+        </button>
+      </form>
+
+      <div style="border-top: 1px solid #DCE6D2; padding-top: 22px; display: flex; flex-direction: column; gap: 10px">
+        <div style="color: #3F5547">Already have an account? <a href="{% url 'account_login' %}" style="font-weight: 600; color: #1E6B3A; text-decoration: underline">Log in here</a></div>
+        <p style="margin: 0; font-size: 0.85rem; color: #44594B">By registering, you agree to our <a href="#" style="text-decoration: underline">Terms of Service</a> and <a href="#" style="text-decoration: underline">Privacy Policy</a>.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
 {% endblock content %}

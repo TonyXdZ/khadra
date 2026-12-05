@@ -12,3 +12,9 @@ class NotificationsListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self, **kwargs):
         return Notification.get_for_user(user=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        return context

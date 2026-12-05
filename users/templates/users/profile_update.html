@@ -1,96 +1,213 @@
 {% extends "core/base.html" %}
-{% load static i18n crispy_forms_tags leaflet_tags %}
-{% get_current_language as LANGUAGE_CODE %}
-{% block title %}{% trans "Update your info in Khadra" %}{% endblock title %}
+{% load static crispy_forms_tags leaflet_tags %}
+
+{% block title %}Update your info in Khadra{% endblock title %}
+
 {% block css %}
 {{ block.super }}
 {% leaflet_css plugins="forms" %}
-<link rel="stylesheet" href="{% static 'css/location_toggle.css' %}">
+<style>
+.tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #0F2A1D; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.tab-on { background: #0F2A1D; color: #F3F6EF; }
+.tab-off { background: transparent; color: #0F2A1D; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .field .lbl { font-weight: 600; font-size: 0.92rem; color: #0F2A1D; }
+.input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid #B9CDB0; border-radius: 12px; background: #FFFFFF; color: #0F2A1D; font: inherit; }
+textarea.input { padding: 12px 14px; min-height: 120px; resize: vertical; }
+.hint { font-size: 0.85rem; color: #44594B; }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; border: 1.5px solid #B9CDB0; border-radius: 999px; background: #F3F6EF; }
+.seg label { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; font: 600 0.95rem 'Figtree', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin: 0; transition: background 0.2s, color 0.2s; }
+.seg-off { background: transparent; color: #0F2A1D; }
+.seg-on { background: #0F2A1D; color: #F3F6EF; }
+.hidden-by-opacity {
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    overflow: hidden;
+    transition: opacity 0.3s ease, height 0.3s ease;
+}
+</style>
 {% endblock css %}
-{% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h2 class="text-center mt-4">{% trans "Update your info" %}</h2>
-            <hr>
-            <div class="form-container m-3 m-md-4 m-lg-5"> <!-- Responsive margins -->
-                <form method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {# Profile form hiddden fields #}
-                    {% for hidden in profile_form.hidden_fields %}
-                            {{ hidden }}
-                    {% endfor %}
 
-                    {# User form hiddden fields #}
-                    {% for hidden in user_form.hidden_fields %}
-                            {{ hidden }}
-                    {% endfor %}
-                    <div>
-                        {% if user.profile.profile_pic %}
-                        <div class="text-center bg-light">
-                            <a href="{{ user.profile.profile_pic.url }}"><img src="{{ user.profile.profile_pic_256.url }}" class="img-thumbnail rounded-circle shadow-lg p-3"></a>
-                            <p class="h2 mt-2"> {{ profile.user.username }} </p>
-                        </div>
-                        {% endif %}
-                        <!-- Render profile pic field -->
-                        {% for field in profile_form.visible_fields %}
-                            {% if field.name == 'profile_pic' %}
-                                {{ field|as_crispy_field }}
-                            {% endif %}
-                        {% endfor %}
-                        <div><!-- Render user form -->
-                            {{ user_form|crispy }}
-                        </div>
-                        <p>{% trans 'Your Location' %}</p>
-                        <!-- Location Type Toggle Selector -->
-                        <div class="location-toggle mb-2">
-                            <label class="toggle-btn active" id="city-btn">
-                                <input class="toggle-input" type="radio" name="location_type" value="city" checked>
-                                {% trans "Select City" %}
-                            </label>
-                            <label class="toggle-btn" id="geo-btn">
-                                <input class="toggle-input" type="radio" name="location_type" value="geo">
-                                {% trans "Use Map Location" %}
-                            </label>
-                        </div>
-                        {% if profile_form.geo_location.errors %}
-                            {% for error in profile_form.geo_location.errors %}
-                                <div class="text-danger text-center font-weight-bold">{{ error }}</div>
-                            {% endfor %}
-                        {% endif %}
-                        
-                        <!-- City Field -->
-                        <div id="city-field">
-                            {{ profile_form.city|as_crispy_field }}
-                        </div>
-                        
-                        <!-- Geo Location Field -->
-                        <div id="geo-location-field">
-                            <div class="container-fluid">
-                                {{ profile_form.geo_location }}
-                            </div>
-                            <small class="form-text text-muted">{% trans "Click on the map to select your location" %}</small>
-                        </div>
-                        
-                        <!-- Render other fields normally -->
-                        {% for field in profile_form.visible_fields %}
-                            {% if field.name != 'geo_location' and field.name != 'city' and field.name != 'profile_pic' and field.name != 'location_type' %}
-                                {{ field|as_crispy_field }}
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                    <!-- Submit Button -->
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
-                        <button type="submit" class="btn btn-outline-success btn-lg px-5">{% trans "Update" %}</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+{% block content %}
+<main style="max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(22px, 4vw, 32px)">
+
+    <nav aria-label="Account settings" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <a class="tab tab-off" href="{% url 'profile' %}">Profile</a>
+      <a class="tab tab-on" href="{% url 'profile-update' %}" aria-current="page">Edit profile</a>
+      <a class="tab tab-off" href="{% url 'account_change_password' %}">Change password</a>
+      <a class="tab tab-off" href="{% url 'account_email' %}">Manage emails</a>
+    </nav>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Update your info.</h1>
+      <p style="margin: 0; color: #3F5547">Your city helps us show you planting sites near you.</p>
     </div>
-</div>
+
+    <form method="POST" enctype="multipart/form-data" style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 24px">
+      {% csrf_token %}
+      
+      {# Profile & User form hidden fields #}
+      {% for hidden in profile_form.hidden_fields %}{{ hidden }}{% endfor %}
+      {% for hidden in user_form.hidden_fields %}{{ hidden }}{% endfor %}
+
+      <!-- Photo Section -->
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+        {% if user.profile.profile_pic %}
+          <img src="{{ user.profile.profile_pic.url }}" alt="{{ user.username }}'s avatar" style="flex: none; width: 96px; height: 96px; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 5px #DDEBD3;">
+        {% else %}
+          <div style="flex: none; width: 96px; height: 96px; border-radius: 999px; background: #1E6B3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: 2.2rem; box-shadow: 0 0 0 5px #DDEBD3">
+            {{ user.username|slice:":2"|upper }}
+          </div>
+        {% endif %}
+        
+        <div class="field" style="flex: 1 1 240px; min-width: 0">
+          <label for="{{ profile_form.profile_pic.id_for_label }}">Profile photo</label>
+          <input class="input" id="{{ profile_form.profile_pic.id_for_label }}" name="{{ profile_form.profile_pic.name }}" type="file" accept="image/*" style="padding: 10px 14px; min-height: 48px">
+          {% if profile_form.profile_pic.errors %}
+            <span style="color: #C7352A; font-size: 0.85rem;">{{ profile_form.profile_pic.errors.0 }}</span>
+          {% endif %}
+          <span class="hint">Square photos look best.</span>
+        </div>
+      </div>
+
+      <!-- Username -->
+      <div class="field">
+        <label for="{{ user_form.username.id_for_label }}">Username</label>
+        <input class="input" id="{{ user_form.username.id_for_label }}" name="{{ user_form.username.name }}" type="text" value="{{ user_form.username.value|default:'' }}" required>
+        {% if user_form.username.errors %}
+          <span style="color: #C7352A; font-size: 0.85rem;">{{ user_form.username.errors.0 }}</span>
+        {% endif %}
+      </div>
+
+      <!-- First & Last Name -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px">
+        <div class="field">
+          <label for="{{ user_form.first_name.id_for_label }}">First name</label>
+          <input class="input" id="{{ user_form.first_name.id_for_label }}" name="{{ user_form.first_name.name }}" type="text" value="{{ user_form.first_name.value|default:'' }}">
+          {% if user_form.first_name.errors %}
+            <span style="color: #C7352A; font-size: 0.85rem;">{{ user_form.first_name.errors.0 }}</span>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ user_form.last_name.id_for_label }}">Last name</label>
+          <input class="input" id="{{ user_form.last_name.id_for_label }}" name="{{ user_form.last_name.name }}" type="text" value="{{ user_form.last_name.value|default:'' }}">
+          {% if user_form.last_name.errors %}
+            <span style="color: #C7352A; font-size: 0.85rem;">{{ user_form.last_name.errors.0 }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Phone Number -->
+      <div class="field">
+        <label for="{{ profile_form.phone_number.id_for_label }}">Phone number</label>
+        <input class="input" id="{{ profile_form.phone_number.id_for_label }}" name="{{ profile_form.phone_number.name }}" type="tel" value="{{ profile_form.phone_number.value|default:'' }}">
+        {% if profile_form.phone_number.errors %}
+          <span style="color: #C7352A; font-size: 0.85rem;">{{ profile_form.phone_number.errors.0 }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Bio -->
+      <div class="field">
+        <label for="{{ profile_form.bio.id_for_label }}">Bio</label>
+        <textarea class="input" id="{{ profile_form.bio.id_for_label }}" name="{{ profile_form.bio.name }}">{{ profile_form.bio.value|default:'' }}</textarea>
+        {% if profile_form.bio.errors %}
+          <span style="color: #C7352A; font-size: 0.85rem;">{{ profile_form.bio.errors.0 }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Location Section -->
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <span style="font-weight: 600; font-size: 0.92rem" id="ep-loc-label">Your location</span>
+        
+        <div class="seg" role="group" aria-labelledby="ep-loc-label" style="align-self: flex-start">
+          <label class="seg-on" id="city-btn">
+            <input class="toggle-input" type="radio" name="location_type" value="city" checked style="position: absolute; opacity: 0; width: 0; height: 0;">
+            Select city
+          </label>
+          <label class="seg-off" id="geo-btn">
+            <input class="toggle-input" type="radio" name="location_type" value="geo" style="position: absolute; opacity: 0; width: 0; height: 0;">
+            Use map location
+          </label>
+        </div>
+
+        {% if profile_form.geo_location.errors %}
+          {% for error in profile_form.geo_location.errors %}
+            <div style="color: #C7352A; font-weight: 600; font-size: 0.9rem;">{{ error }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <!-- City Field -->
+        <div id="city-field" class="field">
+          <label for="{{ profile_form.city.id_for_label }}">City</label>
+          <select class="input" id="{{ profile_form.city.id_for_label }}" name="{{ profile_form.city.name }}">
+            {% for choice in profile_form.city.field.queryset %}
+              <option value="{{ choice.id }}" {% if profile_form.city.value == choice.id or user.profile.city.id == choice.id %}selected{% endif %}>{{ choice.name }}</option>
+            {% endfor %}
+          </select>
+          {% if profile_form.city.errors %}
+            <span style="color: #C7352A; font-size: 0.85rem;">{{ profile_form.city.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Geo Location Field -->
+        <div id="geo-location-field" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="border-radius: 16px; overflow: hidden; border: 1.5px solid #B9CDB0">
+            {{ profile_form.geo_location }}
+          </div>
+          <span class="hint">Click on the map to select your location.</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px">
+        <button class="btn btn-solid" type="submit" style="background: #1E6B3A; color: #FFFFFF; min-height: 52px; padding: 0 28px; border-radius: 999px; border: none; font-weight: 600; font-size: 1rem; cursor: pointer;">Update</button>
+        <a class="btn btn-line" href="{% url 'profile' %}" style="border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent; min-height: 52px; padding: 0 28px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem;">Cancel</a>
+      </div>
+
+    </form>
+</main>
 {% endblock content %}
+
 {% block scripts %}
 {{ block.super }}
-<script src="{% static 'js/location_toggle.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const geoField = document.getElementById('geo-location-field');
+    const cityField = document.getElementById('city-field');
+    const geoBtn = document.getElementById('geo-btn');
+    const cityBtn = document.getElementById('city-btn');
+
+    function toggleFields() {
+        const selected = document.querySelector('input[name="location_type"]:checked').value;
+        if (selected === 'geo') {
+            geoField.classList.remove('hidden-by-opacity');
+            cityField.classList.add('hidden-by-opacity');
+            geoBtn.classList.remove('seg-off');
+            geoBtn.classList.add('seg-on');
+            cityBtn.classList.remove('seg-on');
+            cityBtn.classList.add('seg-off');
+        } else {
+            geoField.classList.add('hidden-by-opacity');
+            cityField.classList.remove('hidden-by-opacity');
+            cityBtn.classList.remove('seg-off');
+            cityBtn.classList.add('seg-on');
+            geoBtn.classList.remove('seg-on');
+            geoBtn.classList.add('seg-off');
+        }
+    }
+
+    geoBtn.addEventListener('click', function() {
+        geoBtn.querySelector('input').checked = true;
+        toggleFields();
+    });
+    cityBtn.addEventListener('click', function() {
+        cityBtn.querySelector('input').checked = true;
+        toggleFields();
+    });
+
+    toggleFields();
+});
+</script>
 {% leaflet_js plugins="forms" %}
 {% endblock scripts %}

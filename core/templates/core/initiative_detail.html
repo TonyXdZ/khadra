@@ -1,149 +1,169 @@
 {% extends "core/base.html" %}
-{% load static i18n leaflet_tags %}
-{% get_current_language as LANGUAGE_CODE %}
-{% block title %}{% trans "Initiative in Khadra" %}{% endblock title %}
+{% load static leaflet_tags %}
+
+{% block title %}Initiative in {{ initiative.city }} - Khadra{% endblock title %}
 
 {% block css %}
 {{ block.super }}
 {% leaflet_css %}
 <style>
-    .status-badge {
-        font-size: 1.1rem;
-        padding: 0.5rem 1rem;
-        border-radius: 2rem;
-    }
-    .volunteer-progress {
-        height: 30px;
-        font-size: 1.1rem;
-    }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: 999px; font: 600 1rem 'Figtree', system-ui, sans-serif; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: transform .15s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-solid { background: #1E6B3A; color: #FFFFFF; }
+  .btn-dark { background: #0F2A1D; color: #F3F6EF; }
+  .btn-line { border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent; }
+  .card { background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 28px); }
+  .eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A; }
+  .pulse { transform-box: fill-box; transform-origin: 50% 50%; animation: ping 2.4s ease-out infinite; }
+  @keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+  .leaflet-container { height: 100% !important; width: 100% !important; background: #E4EFD8 !important; }
 </style>
 {% endblock css %}
 
 {% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <!-- Header with Status -->
-            <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
-                <h2 class="mb-0">{% blocktrans with initiative_pk=initiative.pk%}Initiative number {{ initiative_pk }}{% endblocktrans %}</h2>
-                <span class="status-badge badge 
-                    {% if initiative.status == 'under_review' %}badge-warning
-                    {% elif initiative.status == 'upcoming' %}badge-info
-                    {% elif initiative.status == 'ongoing' %}badge-success
-                    {% elif initiative.status == 'canceled' %}badge-danger
-                    {% else %}badge-secondary{% endif %}">
-                    <i class="fas 
-                        {% if initiative.status == 'under_review' %}fa-hourglass-half
-                        {% elif initiative.status == 'upcoming' %}fa-calendar-check
-                        {% elif initiative.status == 'ongoing' %}fa-play-circle
-                        {% elif initiative.status == 'canceled' %}fa-times-circle
-                        {% else %}fa-exclamation-triangle{% endif %} mr-1"></i>
-                    {{ initiative.get_status_display }}
-                </span>
-            </div>
-            <hr>
-            <!-- Conditional Review Section -->
-            {% if user.is_authenticated and user.profile.account_type == 'manager' and initiative.status == 'under_review' %}
-            <div class="text-center mb-4">
-                {% if user_has_reviewed %}
-                    <p class="text-success">
-                        <i class="fas fa-check-circle mr-2"></i>
-                        {% trans "You have already submitted your review for this initiative." %}
-                    </p>
-                {% else %}
-                    <p class="text-muted">
-                        <i class="fas fa-exclamation-circle mr-2"></i>
-                        {% trans "Manager reviews are crucial for initiatives to proceed. Please review the details carefully and submit your decision." %}
-                    </p>
-                    <a href="{% url 'initiative-review' initiative.pk %}" class="btn btn-success btn-lg">
-                        <i class="fas fa-vote-yea mr-2"></i> {% trans "Review Initiative" %}
-                    </a>
-                {% endif %}
-            </div>
-            {% endif %}
+<main style="max-width: 1120px; margin: 0 auto; padding: clamp(20px, 4vw, 40px) 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(22px, 4vw, 36px)">
 
-            <!-- Creator Info -->
-            <div class="media border p-3 mb-4 rounded">
-                <img src="{{ initiative.created_by.profile.profile_pic_64.url }}" 
-                     alt="{% trans 'Profile picture' %}" 
-                     class="mr-3 rounded-circle"
-                     style="width:64px; height:64px">
-                <div class="media-body">
-                    <h5 class="mt-0">{% trans "Created by" %}</h5>
-                    <p class="mb-0">{{ initiative.created_by.username }}</p>
-                    <small class="text-muted">
-                        {% trans "Posted" %} {{ initiative.date_created }}
-                    </small>
-                </div>
-            </div>
+    <a href="{% url 'initiatives-list' %}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: #1E6B3A; text-decoration: none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      All initiatives
+    </a>
 
-            <!-- Initiative Details -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <h5><i class="fas fa-city mr-2"></i> {% trans "City" %}</h5>
-                            <p class="ml-4">{{ initiative.city }}</p>
-                        </div>
-                        <div class="col-md-6">
-                            <h5><i class="fas fa-clock mr-2"></i> {% trans "Duration" %}</h5>
-                            <p class="ml-4">
-                                {{ initiative.duration_days }} 
-                                {% blocktrans count days=initiative.duration_days %}day{% plural %}days{% endblocktrans %}
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <h5><i class="fas fa-calendar-alt mr-2"></i> {% trans "Scheduled Date & Time" %}</h5>
-                    <p class="ml-4">
-                        {{ initiative.scheduled_datetime|date:"l, F j, Y" }}<br>
-                        {{ initiative.scheduled_datetime|time:"g:i A" }}
-                    </p>
-                    
-                    <h5 class="mt-4"><i class="fas fa-info-circle mr-2"></i> {% trans "Description" %}</h5>
-                    <p class="ml-4">{{ initiative.info|linebreaks }}</p>
-                </div>
-            </div>
-
-            <!-- Map Section -->
-            <div class="card mb-4">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0"><i class="fas fa-map-marker-alt mr-2"></i> {% trans "Location" %}</h5>
-                </div>
-                <div class="card-body p-0">
-                    {% leaflet_map "initiativemap" callback="window.map_init" %}
-                </div>
-            </div>
-            {% if initiative.status == 'upcoming' %}
-            <!-- Volunteers Progress -->
-            <div class="card mb-4">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0"><i class="fas fa-users mr-2"></i> {% trans "Volunteers" %}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="progress volunteer-progress mb-3">
-                        <div class="progress-bar bg-success" 
-                            role="progressbar" 
-                            style="width: {{ volunteers_percentage }}%;"
-                            aria-valuenow="{{ joined_volunteers_count }}" 
-                            aria-valuemin="0" 
-                            aria-valuemax="{{ initiative.required_volunteers }}">
-                            {{ volunteers_percentage }}%
-                        </div>
-                    </div>
-                    <div class="text-center">
-                        <h4>
-                            {% blocktrans with required_volunteers=initiative.required_volunteers %}
-                            {{ joined_volunteers_count }} (Joined) / {{ required_volunteers }} (Required)
-                           {% endblocktrans %}
-                        </h4>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
+    <!-- Status banners -->
+    {% if initiative.status == 'under_review' %}
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: #FBEFD0; color: #4A3200; border-radius: 16px; padding: 16px 20px">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4h6v3H9z"></path><path d="M9 14l2 2 4-4"></path></svg>
+          <span style="font-weight: 600">Managers are reviewing this initiative. Volunteers can join once it is approved.</span>
         </div>
+        {% if user.profile.account_type == 'manager' and not user_has_reviewed and user != initiative.created_by %}
+          <a class="btn btn-dark" href="{% url 'initiative-review' initiative.pk %}" style="min-height: 44px">Review it</a>
+        {% endif %}
+      </div>
+    {% elif initiative.status == 'ongoing' %}
+      <div style="display: flex; align-items: center; gap: 12px; background: #DDEBD3; color: #17502C; border-radius: 16px; padding: 16px 20px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M10 8.5l5 3.5-5 3.5z"></path></svg>
+        <span style="font-weight: 600">This planting is happening now.</span>
+      </div>
+    {% elif initiative.status == 'completed' %}
+      <div style="display: flex; align-items: center; gap: 12px; background: #E6E8E2; color: #2F3A33; border-radius: 16px; padding: 16px 20px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+        <span style="font-weight: 600">This initiative is finished. Thank you to everyone who planted.</span>
+      {% elif initiative.status == 'canceled' %}
+      <div style="display: flex; align-items: center; gap: 12px; background: #F8D7DA; color: #721C24; border-radius: 16px; padding: 16px 20px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        <span style="font-weight: 600">This initiative was canceled.</span>
+      </div>
+    {% endif %}
+
+    <!-- Title -->
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <span style="display: inline-flex; align-items: center; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; 
+          {% if initiative.status == 'under_review' %}background: #FBEFD0; color: #6B4700;
+          {% elif initiative.status == 'upcoming' %}background: #D9E8F7; color: #1B4A75;
+          {% elif initiative.status == 'ongoing' %}background: #DDEBD3; color: #17502C;
+          {% elif initiative.status == 'completed' %}background: #E6E8E2; color: #2F3A33;
+          {% else %}background: #F8D7DA; color: #721C24;{% endif %}">
+          {{ initiative.get_status_display }}
+        </span>
+        <span style="color: #44594B; font-size: 0.95rem">Initiative {{ initiative.pk }}</span>
+      </div>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.6rem, 9vw, 5.4rem); line-height: 0.95; letter-spacing: -0.035em">{{ initiative.city }}</h1>
+      <p style="margin: 0; color: #3F5547">Posted on {{ initiative.date_created|date:"M j, Y" }}</p>
     </div>
-</div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 32px); align-items: flex-start">
+
+      <!-- Main column -->
+      <div style="flex: 999 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
+          <div class="card" style="display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px">
+            <div style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: #DDEBD3; color: #1E6B3A; display: flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+            </div>
+            <div style="min-width: 0">
+              <div class="eyebrow">Starts</div>
+              <div style="font-weight: 600">{{ initiative.scheduled_datetime|date:"D, M j, Y" }}</div>
+              <div style="color: #44594B; font-size: 0.95rem">{{ initiative.scheduled_datetime|time:"g:i A" }}</div>
+            </div>
+          </div>
+          <div class="card" style="display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px">
+            <div style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: #DDEBD3; color: #1E6B3A; display: flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            </div>
+            <div style="min-width: 0">
+              <div class="eyebrow">Duration</div>
+              <div style="font-weight: 600">{{ initiative.duration_days }} day{{ initiative.duration_days|pluralize }}</div>
+              <div style="color: #44594B; font-size: 0.95rem">Estimated effort</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.01em">About this planting</h2>
+          <div style="color: #2F4A3A">{{ initiative.info|linebreaks }}</div>
+        </div>
+
+        <div class="card" style="padding: 0; overflow: hidden">
+          <div style="padding: clamp(20px, 4vw, 28px) clamp(20px, 4vw, 28px) 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.01em">Where</h2>
+            <span style="display: inline-flex; align-items: center; gap: 6px; color: #3F5547; font-size: 0.95rem">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+              {{ initiative.city }}
+            </span>
+          </div>
+          <div style="height: clamp(280px, 44vw, 420px); width: 100%; background: #E4EFD8">
+            {% leaflet_map "initiativemap" callback="window.map_init" %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Side column -->
+      <aside style="flex: 1 1 300px; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 20px">
+
+        {% if initiative.status != 'under_review' %}
+          <div class="card" style="display: flex; flex-direction: column; gap: 14px">
+            <div class="eyebrow">Volunteers</div>
+            <div style="display: flex; align-items: baseline; gap: 10px">
+              <span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: 3rem; line-height: 1; letter-spacing: -0.03em">{{ joined_volunteers_count }}</span>
+              <span style="color: #3F5547">of {{ initiative.required_volunteers }} joined</span>
+            </div>
+            <div style="height: 10px; border-radius: 999px; background: #E4EFD8; overflow: hidden">
+              <div style="height: 100%; border-radius: 999px; background: #1E6B3A; width: {{ volunteers_percentage }}%"></div>
+            </div>
+            <div style="color: #44594B; font-size: 0.95rem">
+              {% with left=initiative.required_volunteers|add:joined_volunteers_count_neg %}
+                {% if left > 0 %}{{ left }} spots left{% else %}Fully booked{% endif %}
+              {% endwith %}
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="eyebrow">Organized by</div>
+          <div style="display: flex; align-items: center; gap: 14px">
+            {% if initiative.created_by.profile.profile_pic %}
+              <img src="{{ initiative.created_by.profile.profile_pic.url }}" alt="{{ initiative.created_by.username }}" style="flex: none; width: 56px; height: 56px; border-radius: 999px; object-fit: cover;">
+            {% else %}
+              <div style="flex: none; width: 56px; height: 56px; border-radius: 999px; background: #1E6B3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.2rem">
+                {{ initiative.created_by.username|slice:":1"|upper }}
+              </div>
+            {% endif %}
+            <div style="min-width: 0">
+              <a href="{% url 'public-profile' initiative.created_by.username %}" style="font-weight: 600; text-decoration: none; font-size: 1.05rem; color: #0F2A1D;">{{ initiative.created_by.username }}</a>
+              <div><span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #D9E8F7; color: #1B4A75">{{ initiative.created_by.profile.get_account_type_display }}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px; background: #0F2A1D; color: #EAF2E4; border-color: #0F2A1D">
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em">Plant with others</div>
+          <p style="margin: 0; color: #B9CDBE; font-size: 0.95rem">Initiatives are reviewed by managers for 7 days, then scheduled automatically.</p>
+        </div>
+      </aside>
+    </div>
+</main>
 {% endblock content %}
 
 {% block scripts %}
@@ -151,11 +171,12 @@
 {% leaflet_js %}
 <script>
 function map_init(map, options) {
-    // Add initiative location marker
+    // Set custom icon for the initiative marker
     const point = [{{ initiative.geo_location.y }}, {{ initiative.geo_location.x }}];
     L.marker(point).addTo(map)
         .bindPopup("{{ initiative.city }}")
         .openPopup();
+    map.setView(point, 13);
 }
 </script>
 {% endblock scripts %}

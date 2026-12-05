@@ -1,117 +1,76 @@
 {% extends "core/base.html" %}
-{% load static i18n crispy_forms_tags %}
-{% get_current_language as LANGUAGE_CODE %}
+{% load static crispy_forms_tags %}
 
-{% block title %}{% trans "Manage your emails in Khadra" %}{% endblock title %}
+{% block title %}Your email addresses - Khadra{% endblock title %}
+
 {% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h2 class="text-center mt-4">{% trans "Manage Emails" %}</h2>
-            <hr>
-            {% if user.emailaddress_set.all %}
-            <div class="card shadow mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">
-                    <i class="fas fa-envelope-open-text mr-2 text-primary"></i> {% trans "Your Emails" %}
-                    </h5>
-                    <div class="table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead class="thead-light">
-                        <tr>
-                            <th><i class="fas fa-envelope mr-1"></i> {% trans "Email" %}</th>
-                            <th><i class="fas fa-check-circle mr-1"></i> {% trans "Status" %}</th>
-                            <th><i class="fas fa-tools mr-1"></i> {% trans "Actions" %}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {% for emailaddress in user.emailaddress_set.all %}
-                        <tr>
-                            <td>
-                            {{ emailaddress.email }}
-                            {% if emailaddress.primary %}
-                                <span class="badge badge-primary ml-2">
-                                <i class="fas fa-star mr-1"></i> {% trans "Primary" %}
-                                </span>
-                            {% endif %}
-                            </td>
-                            <td>
-                            {% if emailaddress.verified %}
-                                <span class="badge badge-success">
-                                <i class="fas fa-check-circle mr-1"></i> {% trans "Verified" %}
-                                </span>
-                            {% else %}
-                                <span class="badge badge-warning text-white">
-                                <i class="fas fa-exclamation-circle mr-1"></i> {% trans "Unverified" %}
-                                </span>
-                            {% endif %}
-                            </td>
-                            <td>
-                                <form method="post" action="{% url 'account_email' %}" class="form-inline">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="email" value="{{ emailaddress.email }}">
+<main style="max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(20px, 4vw, 28px)">
 
-                                    {% if not emailaddress.primary %}
-                                    <button type="submit" name="action_primary" class="btn btn-sm btn-outline-primary mr-2 mb-2">
-                                        <i class="fas fa-star mr-1"></i> {% trans "Make Primary" %}
-                                    </button>
-                                    {% endif %}
+    <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1; letter-spacing: -0.03em">Settings</h1>
 
-                                    {% if not emailaddress.verified %}
-                                    <button type="submit" name="action_send" class="btn btn-sm btn-outline-warning text-dark mr-2 mb-2">
-                                        <i class="fas fa-paper-plane mr-1"></i> {% trans "Re-send Verification" %}
-                                    </button>
-                                    {% endif %}
+    <nav aria-label="Settings" style="display: flex; flex-wrap: wrap; gap: 10px">
+      <a class="tab" href="{% url 'profile' %}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent;">Profile</a>
+      <a class="tab tab-on" href="{% url 'account_email' %}" aria-current="page" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid #0F2A1D; background: #0F2A1D; color: #F3F6EF;">Emails</a>
+      <a class="tab" href="{% url 'account_change_password' %}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent;">Password</a>
+    </nav>
 
-                                    <button type="submit" name="action_remove" class="btn btn-sm btn-outline-danger mb-2">
-                                        <i class="fas fa-trash-alt mr-1"></i> {% trans "Remove" %}
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                    </div>
-                </div>
+    {% if user.emailaddress_set.all %}
+    <section style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 18px">
+      <div>
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.6rem; letter-spacing: -0.015em">Your email addresses</h2>
+        <p style="margin: 4px 0 0; color: #3F5547; font-size: 0.97rem">We send notifications and password resets to your primary address.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        {% for emailaddress in user.emailaddress_set.all %}
+          <div style="{% if emailaddress.primary %}border: 1.5px solid #1E6B3A; background: #F4F9F0;{% else %}border: 1.5px solid #DCE6D2;{% endif %} border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+              <span style="font-weight: 600; overflow-wrap: anywhere">{{ emailaddress.email }}</span>
+              {% if emailaddress.primary %}
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #DDEBD3; color: #1E5A31">Primary</span>
+              {% endif %}
+              {% if emailaddress.verified %}
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #DDEBD3; color: #1E5A31">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                  Verified
+                </span>
+              {% else %}
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #FBEBD2; color: #7A4A0B">Unverified</span>
+              {% endif %}
             </div>
+
+            {% if not emailaddress.primary or not emailaddress.verified %}
+              <form method="post" action="{% url 'account_email' %}" style="margin: 0; display: flex; flex-wrap: wrap; gap: 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="email" value="{{ emailaddress.email }}">
+                {% if not emailaddress.primary %}
+                  <button class="btn" name="action_primary" type="submit" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent; cursor: pointer;">Make primary</button>
+                {% endif %}
+                {% if not emailaddress.verified %}
+                  <button class="btn" name="action_send" type="submit" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent; cursor: pointer;">Re-send verification</button>
+                {% endif %}
+                {% if not emailaddress.primary %}
+                  <button class="btn" name="action_remove" type="submit" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; border: 1.5px solid #B42D23; color: #B42D23; background: transparent; cursor: pointer;">Remove</button>
+                {% endif %}
+              </form>
             {% endif %}
-            <!-- Add Email Form -->
-            <div class="card shadow mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">
-                    <i class="fas fa-plus-circle mr-2 text-success"></i> {% trans "Add New Email Address" %}
-                    </h5>
-                    <form method="post" action="{% url 'account_email' %}">
-                    {% csrf_token %}
-                    <div class="form-group">
-                        <label for="id_email">
-                        <i class="fas fa-envelope mr-1 text-muted"></i> {% trans "New Email" %}
-                        </label>
-                        <!-- Field-specific errors -->
-                        {% if form.email.errors %}
-                            <div class="invalid-feedback d-block">
-                                {% for error in form.email.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                        <input 
-                        type="email" 
-                        name="email" 
-                        id="id_email" 
-                        required 
-                        placeholder="{% trans 'Enter new email address' %}"
-                        class="form-control"
-                        >
-                    </div>
-                    <button name="action_add" type="submit" class="btn btn-success">
-                        <i class="fas fa-paper-plane mr-1"></i> {% trans "Add Email" %}
-                    </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Add Email Form -->
+    <form method="post" action="{% url 'account_email' %}" style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 18px">
+      {% csrf_token %}
+      <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.6rem; letter-spacing: -0.015em">Add an email address</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="id_email" style="font-weight: 600; font-size: 0.92rem; color: #0F2A1D;">Email</label>
+        <input style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid #B9CDB0; border-radius: 12px; background: #FFFFFF; color: #0F2A1D; font: inherit;" id="id_email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+      </div>
+      <div>
+        <button class="btn btn-solid" name="action_add" type="submit" style="background: #1E6B3A; color: #FFFFFF; min-height: 52px; padding: 0 26px; border-radius: 999px; border: none; font-weight: 600; font-size: 1rem; cursor: pointer;">Add email</button>
+      </div>
+    </form>
+</main>
+{% endblock content %}

@@ -1,239 +1,146 @@
 {% load static i18n %}
-{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    {% block metadescription %}
+    <meta name="description" content="Welcome to Khadra, lets make Algeria green again.">
+    {% endblock metadescription %}
+    <title>{% block title %}Khadra - Making Algeria Green Again{% endblock %}</title>
 
-  {% block metadescription %}
-  <meta name="description" content="{% trans 'Welcome to Khadra, Lets make Algeria green again.' %}">
-  {% endblock metadescription %}
-
-  <title>{% block title %}{% trans "Khadra - Making Algeria Green Again" %}{% endblock %}</title>
-
-  {% block css %}
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-  <!-- Bootstrap 4.6 CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-  <style>
-    .khadra-brand-font {
-      font-family: 'Noto Serif', serif;
-      font-weight: 700;
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Figtree:wght@400;500;600&amp;family=Reem+Kufi:wght@500;700&amp;display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/khadra.css' %}">
+    <style>
+    .dropdown-menu {
+        display: none;
     }
-    .bg-green-custom {
-      background-color: #064e3b;
+    .dropdown-menu.show {
+        display: block;
     }
-    .icon-btn {
-      background: none;
-      border: none;
-      color: #f8f9fa;
-    }
-    .badge-notify {
-      position: absolute;
-      top: 0;
-      right: 0;
-      font-size: 0.7rem;
-      padding: 2px 5px;
-      border-radius: 50%;
-    }
-    .footer-links a {
-      color: rgba(255,255,255,0.7);
-      text-decoration: none;
-    }
-    .footer-links a:hover {
-      color: #fff;
-      text-decoration: underline;
-    }
-  </style>
-  {% endblock css %}
+    </style>
+    
+    {% block css %}{% endblock %}
 </head>
 <body>
-
-{% block navigation_bar %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-green-custom shadow-sm py-3">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center" href="{% if user.is_authenticated %}{% url 'initiatives-list' %}{% else %}{% url 'home' %}{% endif %}">
-      <span class="mr-2" style="font-size: 1.75rem;">🌳</span>
-      <span class="khadra-brand-font">{% trans "Khadra" %}</span>
-    </a>
-    {% if user.is_authenticated %}
-    <div class="ml-auto d-flex align-items-center">
-      <!-- Notifications Dropdown -->
-      <div class="dropdown mr-3 position-relative">
-        <button class="icon-btn dropdown-toggle" type="button" id="notifDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          <i class="fas fa-bell fa-lg"></i>
-          {% if user.notifications.count != 0 %}
-          <span class="badge badge-danger badge-notify">{{ user.notifications.count }}</span>
-          {% endif %}
-        </button>
-        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="notifDropdown">
-          
-          <!-- Notifications List -->
-          <div style="max-height: 400px; overflow-y: auto;">
-            {% for notification in user.notifications.all|slice:":10" %}
-              <a class="dropdown-item {% if not notification.is_read %}bg-light{% endif %}" 
-                href="{% if notification.related_object and notification.notification_type != 'announcement' %}
-                        {% url 'initiative-detail' notification.object_id %}
-                      {% elif notification.notification_type == 'upgrade_request_created' and notification.related_object %}
-                        {% url 'upgrade-request-review' notification.object_id %}
-                      {% else %}
-                        {% url 'notifications-list' %}
-                      {% endif %}">
-                
-                <div class="d-flex">
-                  <!-- Icon -->
-                  <div class="mr-3 mt-1">
-                    {% if notification.notification_type == 'initiative_created' %}
-                      <i class="fas fa-file-alt text-primary"></i>
-                    {% elif notification.notification_type == 'initiative_approved' %}
-                      <i class="fas fa-check-circle text-success"></i>
-                    {% elif notification.notification_type == 'initiative_review_failed' %}
-                      <i class="fas fa-times-circle text-danger"></i>
-                    {% elif notification.notification_type == 'initiative_started' %}
-                      <i class="fas fa-play-circle text-info"></i>
-                    {% elif notification.notification_type == 'initiative_cancelled' %}
-                      <i class="fas fa-ban text-warning"></i>
-                    {% elif notification.notification_type == 'initiative_completed' %}
-                      <i class="fas fa-flag-checkered text-success"></i>
-                    {% elif notification.notification_type == 'announcement' %}
-                      <i class="fas fa-bullhorn text-primary"></i>
-                    {% elif notification.notification_type == 'upgrade_request_created' %}
-                      <i class="fas fa-user-plus text-info"></i>
-                    {% endif %}
-                  </div>
-                  
-                  <!-- Content -->
-                  <div class="flex-grow-1">
-                    <div class="font-weight-bold" style="font-size: 0.9rem;">
-                        {% if notification.notification_type == 'announcement' %}
-                          {% trans "Announcement" %}
-                        {% else %}
-                          {% trans "Notification" %}
-                        {% endif %}
-                    </div>
-                    
-                    <div class="text-muted small mt-1" style="word-wrap: break-word; white-space: normal; max-width: 400px;">
-                      {% if notification.notification_type == 'initiative_created' %}
-                        {% trans "New initiative needs review" %}
-                      {% elif notification.notification_type == 'initiative_approved' %}
-                        {% trans "Your initiative was approved" %}
-                      {% elif notification.notification_type == 'initiative_review_failed' %}
-                        {% if notification.message == 'lack_of_reviews' %}
-                          {% trans "Insufficient reviews received" %}
-                        {% elif notification.message == 'rejected_by_majority' %}
-                          {% trans "Rejected by majority" %}
-                        {% else %}
-                          {% trans "Review process failed" %}
-                        {% endif %}
-                      {% elif notification.notification_type == 'initiative_started' %}
-                        {% trans "Initiative has started" %}
-                      {% elif notification.notification_type == 'initiative_cancelled' %}
-                        {% trans "Initiative was cancelled" %}
-                      {% elif notification.notification_type == 'initiative_completed' %}
-                        {% trans "Initiative completed" %}
-                      {% elif notification.notification_type == 'announcement' %}
-                        {{ notification.message|truncatewords:8 }}
-                      {% elif notification.notification_type == 'upgrade_request_created' %}
-                        {% trans "A volunteer requested an account upgrade to manager" %}
-                      {% endif %}
-                    </div>
-                    
-                    <div class="text-muted small mt-1">
-                      <i class="far fa-clock"></i> {{ notification.created_at|timesince }} {% trans "ago" %}
-                    </div>
-                  </div>
-                </div>
-              </a>
-              
-              {% if not forloop.last %}
-                <div class="dropdown-divider my-0"></div>
-              {% endif %}
-            {% empty %}
-              <div class="dropdown-item text-center text-muted py-3">
-                <i class="fas fa-bell-slash fa-lg mb-2"></i>
-                <div class="small">{% trans "No notifications" %}</div>
-              </div>
-            {% endfor %}
-          </div>
-          
-          <!-- Footer with View All -->
-          {% if user.notifications %}
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item text-center text-primary font-weight-bold small" href="{% url 'notifications-list' %}">
-              {% trans "View All Notifications" %}
+    <div style="width: 100%; background: #F3F6EF; color: #0F2A1D; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.6; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column;">
+        {% block navigation_bar %}
+        <header style="background: #EBF0E6; border-bottom: 1px solid #DCE6D2; max-width: 100%; padding: 20px 20px 20px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%;">
+            <div style="max-width: 1120px; margin: 0 auto; width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <a href="{% if user.is_authenticated %}{% url 'initiatives-list' %}{% else %}{% url 'home' %}{% endif %}" style="display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: inherit;">
+                <span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em">Khadra</span>
+                <span lang="ar" dir="rtl" style="font-family: 'Reem Kufi', system-ui, sans-serif; font-weight: 500; font-size: 1.25rem; color: #1E6B3A">خضراء</span>
             </a>
-          {% endif %}
+            <nav aria-label="Account" style="display: flex; align-items: center; gap: 8px">
+                {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="iconbtn dropdown-toggle" type="button" id="notifDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Notifications" style="background: transparent; border: 1.5px solid #0F2A1D; border-radius: 999px; width: 44px; height: 44px; padding: 0; cursor: pointer; position: relative; display: inline-flex; align-items: center; justify-content: center; color: #0F2A1D;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z"></path><path d="M10 21h4"></path></svg>
+                            {% with unread_count=user.notifications.filter(is_read=False).count %}
+                            {% if unread_count > 0 %}
+                                <span style="position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #C7352A; color: #FFFFFF; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ unread_count }}</span>
+                            {% endif %}
+                            {% endwith %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="notifDropdown" style="width: 320px; border-radius: 20px; padding: 0; margin-top: 12px; background: #FFFFFF; border: 1px solid #DCE6D2 !important; box-shadow: 0 10px 30px rgba(0,0,0,0.08);">
+                            <div style="padding: 16px 20px; border-bottom: 1px solid #E4EDDC; font-weight: 700; font-family: 'Bricolage Grotesque', sans-serif;">Notifications</div>
+                            <div style="max-height: 400px; overflow-y: auto; padding-bottom: 8px;">
+                                {% for notification in user.notifications.all|slice:":5" %}
+                                    <a class="dropdown-item" href="{% if notification.notification_type == 'upgrade_request_created' and notification.related_object %}{% url 'upgrade-request-review' notification.object_id %}{% elif notification.related_object and notification.notification_type != 'announcement' %}{% url 'initiative-detail' notification.object_id %}{% else %}{% url 'notifications-list' %}{% endif %}" style="padding: 16px 20px; border-bottom: 1px solid #F3F6EF; display: flex; align-items: flex-start; gap: 12px; white-space: normal; background: {% if not notification.is_read %}#F8FBF6{% else %}#FFFFFF{% endif %};">
+                                        <div style="flex: none; width: 32px; height: 32px; border-radius: 8px; background: {% if notification.notification_type == 'announcement' %}#D9E8F7{% elif notification.notification_type == 'upgrade_request_created' %}#E4EFD8{% else %}#F3F6EF{% endif %}; color: {% if notification.notification_type == 'announcement' %}#1B4A75{% elif notification.notification_type == 'upgrade_request_created' %}#1E6B3A{% else %}#1E6B3A{% endif %}; display: flex; align-items: center; justify-content: center;">
+                                            {% if notification.notification_type == 'announcement' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 21h4M3 6l9 6 9-6M3 6v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6L12 12z"></path></svg>
+                                            {% elif notification.notification_type == 'upgrade_request_created' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>
+                                            {% elif notification.notification_type == 'initiative_created' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                            {% elif notification.notification_type == 'initiative_approved' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                            {% elif notification.notification_type == 'initiative_review_failed' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                            {% elif notification.notification_type == 'initiative_started' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                                            {% elif notification.notification_type == 'initiative_cancelled' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+                                            {% elif notification.notification_type == 'initiative_completed' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                            {% else %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path></svg>
+                                            {% endif %}
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                                            <div style="font-weight: 600; font-size: 0.85rem; color: #1E6B3A;">{{ notification.get_notification_type_display }}</div>
+                                            <div style="font-size: 0.8rem; color: #3F5547;">{{ notification.message|truncatewords:8 }}</div>
+                                        </div>
+                                    </a>
+                                {% empty %}
+                                    <div class="text-center py-4 text-muted" style="font-size: 0.9rem;">No new notifications</div>
+                                {% endfor %}
+                            </div>
+                            <a class="dropdown-item text-center" href="{% url 'notifications-list' %}" style="padding: 14px; font-weight: 600; color: #1E6B3A; font-size: 0.9rem; border-top: 1px solid #E4EDDC; margin-top: 4px; display: block;">View All</a>
+                        </div>
+                    </div>
+                    <a class="iconbtn" href="{% url 'profile' %}" aria-label="My profile" style="color: #0F2A1D; text-decoration: none; border: 1.5px solid #0F2A1D; border-radius: 999px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+                    </a>
+                    <a class="iconbtn" href="{% url 'account_logout' %}" aria-label="Log out" style="color: #0F2A1D; text-decoration: none; border: 1.5px solid #0F2A1D; border-radius: 999px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"></path><path d="M16 8l4 4-4 4M20 12H9"></path></svg>
+                    </a>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="btn btn-line" style="min-height: 40px; padding: 0 16px; border: 1.5px solid #0F2A1D; border-radius: 999px; text-decoration: none; color: #0F2A1D; font-weight: 600;">Login</a>
+                    <a href="{% url 'account_signup' %}" class="btn btn-dark" style="min-height: 40px; padding: 0 16px; background: #0F2A1D; color: #F3F6EF; border-radius: 999px; text-decoration: none; font-weight: 600;">Join</a>
+                {% endif %}
+            </nav>
+            </div>
+        </header>
+        {% endblock navigation_bar %}
+
+        {% if messages %}
+        <div class="khadra-main" style="padding-top: 16px; padding-bottom: 0;">
+            {% for message in messages %}
+                <div class="card" style="padding: 12px 20px; background: {% if message.tags == 'error' %}#F6D9D6{% else %}#DDEBD3{% endif %}; border-color: transparent; margin-bottom: 8px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
         </div>
-      </div>
-      
-      <!-- Profile Link -->
-      <a href="{% url 'profile' %}" class="icon-btn mr-4">
-        <i class="fas fa-user-circle fa-lg"></i>
-      </a>
-      <a href="{% url 'account_logout' %}" class="icon-btn mr-2">
-        <i class="fas fa-sign-out fa-lg"></i>
-      </a>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+        
+        <div style="margin-top: clamp(40px, 8vw, 88px);"></div>
+
+        {% block footer %}
+        <footer style="background: #0F2A1D; color: #B9CDBE; padding: 32px 0; margin-top: auto;">
+            <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+                <div style="display: flex; align-items: baseline; gap: 10px">
+                    <span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: 1.4rem; color: #EAF2E4; letter-spacing: -0.02em">Khadra</span>
+                    <span lang="ar" dir="rtl" style="font-family: 'Reem Kufi', system-ui, sans-serif; font-size: 1.1rem; color: #9BD07A">خضراء</span>
+                </div>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.92rem">
+                    <a href="#" style="color: #DDEBD3; text-decoration: none;">Terms of use</a>
+                    <a href="#" style="color: #DDEBD3; text-decoration: none;">Privacy policy</a>
+                    <a href="#" style="color: #DDEBD3; text-decoration: none;">FAQ</a>
+                    
+                    <div class="social-media-container" id="social-media-container">
+                        <a href="https://facebook.com/Greenest.Algeria/" style="color: #DDEBD3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://x.com/greenestalgeria/" style="color: #DDEBD3"><i class="fab fa-x-twitter"></i></a>
+                        <a href="https://www.instagram.com/eljazayer_elkhadhra/" style="color: #DDEBD3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        {% endblock footer %}
     </div>
-    {% endif %}
-  </div>
-</nav>
-{% endblock navigation_bar %}
 
-
-<!-- Messages -->
-{% if messages %}
-  <div class="container mt-3">
-    {% for message in messages %}
-      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert" dir="auto">
-        {{ message }}
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
-
-<!-- Page Content -->
-{% block content %}{% endblock content %}
-
-<!-- Footer -->
-{% block footer %}
-<footer class="bg-green-custom text-white pb-4">
-  <div class="container text-center">
-    <div class="row">
-      <div class="col-md-6 footer-links mt-4">
-        <h5 class="text-uppercase mb-3">{% trans "Rules" %}</h5>
-        <p><a href="#">{% trans "Terms of use" %}</a></p>
-        <p><a href="#">{% trans "Privacy Policy" %}</a></p>
-      </div>
-      <div class="col-md-6 footer-links mt-4">
-        <h5 class="text-uppercase">{% trans "About" %}</h5>
-        <p><a href="#">{% trans "How to..." %}</a></p>
-        <p><a href="#">{% trans "Faq" %}</a></p>
-        <p><a href="#">{% trans "Contact" %}</a></p>
-      </div>
-    </div>
-    <hr class="bg-white">
-    <p class="mb-2">&copy; 2025 Khadra</p>
-    <div id="social-media-container" class="container">
-      <a href="https://facebook.com/Greenest.Algeria/" class="text-light mx-2"><i class="fab fa-facebook-f"></i></a>
-      <a href="https://x.com/greenestalgeria/" class="text-light mx-2"><i class="fab fa-x-twitter"></i></a>
-      <a href="https://www.instagram.com/eljazayer_elkhadhra/" class="text-light mx-2"><i class="fab fa-instagram"></i></a>
-    </div>
-  </div>
-</footer>
-{% endblock footer %}
-
-{% block scripts %}
-<!-- jQuery, Popper, Bootstrap JS -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
-{% endblock scripts %}
+    {% block scripts %}
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+    {% endblock %}
 </body>
 </html>

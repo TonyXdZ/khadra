@@ -1,63 +1,70 @@
 {% extends "core/base.html" %}
-{% load i18n crispy_forms_tags %}
+{% load crispy_forms_tags %}
 
-{% block title %}{% trans "Upgrade to Manager in Khadra" %}{% endblock title %}
+{% block title %}Become a Khadra manager{% endblock title %}
 
 {% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            
-            <!-- Page Header -->
-            <h2 class="text-center mt-4">
-                <i class="fas fa-user-shield text-success"></i> 
-                {% trans "Request Manager Upgrade" %}
-            </h2>
-            <p class="text-muted text-center">
-                {% trans "Tell us how you can support Khadra as a manager." %}
-            </p>
+<main style="max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(22px, 4vw, 32px)">
 
-            <!-- Responsibilities Note -->
-            <div class="alert alert-info mt-3" role="alert">
-                <h5 class="alert-heading">
-                    <i class="fas fa-info-circle"></i> {% trans "Important Responsibilities" %}
-                </h5>
-                <p class="mb-1">
-                    {% trans "As a manager, you will:" %}
-                </p>
-                <ul class="mb-0">
-                    <li>{% trans "Evaluate and approve upgrade requests from other volunteers." %}</li>
-                    <li>{% trans "Create and manage new planting initiatives." %}</li>
-                    <li>{% trans "Approve initiatives submitted by others." %}</li>
-                    <li>{% trans "Receive more notifications and emails related to Khadra’s activities." %}</li>
-                </ul>
-            </div>
+    <a href="{% url 'profile' %}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: #1E6B3A; text-decoration: none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      My profile
+    </a>
 
-            <!-- Form Card -->
-            <div class="card shadow-sm border-0 rounded-lg mt-4 mb-5">
-                <div class="card-body p-4">
-                    <form method="POST">
-                        {% csrf_token %}
-
-                        <!-- Render hidden fields -->
-                        {% for hidden in form.hidden_fields %}
-                            {{ hidden }}
-                        {% endfor %}
-
-                        <!-- Motivation Field -->
-                        {{ form.motivation|as_crispy_field }}
-
-                        <!-- Submit Button -->
-                        <div class="d-flex justify-content-center mt-4">
-                            <button type="submit" class="btn btn-success btn-lg px-5">
-                                <i class="fas fa-paper-plane"></i> {% trans "Submit Request" %}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-        </div>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div style="width: 60px; height: 60px; border-radius: 18px; background: #DDEBD3; color: #1E6B3A; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      </div>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Become a manager.</h1>
+      <p style="margin: 0; color: #3F5547; max-width: 52ch">Tell us how you can support Khadra as a manager. Current managers will read your request and vote on it for 7 days.</p>
     </div>
-</div>
+
+    <!-- Manager Responsibilities Section -->
+    <section style="display: flex; flex-direction: column; gap: 16px; background: #0F2A1D; color: #EAF2E4; border-radius: 20px; padding: clamp(20px, 4vw, 32px);">
+      <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.01em">What managers do</div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9BD07A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+          <span style="color: #CFE0D4">Evaluate and approve upgrade requests from other volunteers.</span>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9BD07A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+          <span style="color: #CFE0D4">Create and manage new planting initiatives.</span>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9BD07A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+          <span style="color: #CFE0D4">Approve initiatives submitted by others.</span>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9BD07A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+          <span style="color: #CFE0D4">Receive more notifications and emails about Khadra's activity.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Request Form -->
+    <form method="POST" style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 20px">
+      {% csrf_token %}
+      
+      {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="{{ form.motivation.id_for_label }}" style="font-weight: 600; font-size: 0.92rem; color: #0F2A1D;">Why do you want to be a manager?</label>
+        <textarea style="box-sizing: border-box; width: 100%; min-height: 170px; padding: 12px 14px; border: 1.5px solid #B9CDB0; border-radius: 12px; background: #FFFFFF; color: #0F2A1D; font: inherit; resize: vertical;" id="{{ form.motivation.id_for_label }}" name="{{ form.motivation.name }}" placeholder="Tell managers about your experience with plantings, community work or organizing events.">{{ form.motivation.value|default:'' }}</textarea>
+        {% if form.motivation.errors %}
+          <span style="color: #C7352A; font-size: 0.85rem;">{{ form.motivation.errors.0 }}</span>
+        {% endif %}
+        <span style="font-size: 0.85rem; color: #44594B;">A few sentences is enough. Managers will read this when they vote.</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px">
+        <button class="btn btn-solid" type="submit" style="background: #1E6B3A; color: #FFFFFF; min-height: 52px; padding: 0 26px; border-radius: 999px; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path></svg>
+          Submit request
+        </button>
+        <a class="btn btn-line" href="{% url 'profile' %}" style="border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent; min-height: 52px; padding: 0 26px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem;">Cancel</a>
+      </div>
+    </form>
+
+</main>
 {% endblock content %}

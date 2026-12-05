@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Welcome" %} - {% trans "Khadra" %}{% endblock %}
+
+{% block content %}
+<main class="khadra-main">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="eyebrow">{% trans "Welcome to Khadra" %}</div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">
+            {% trans "Reforesting Algeria, One Tree at a Time." %}
+        </h1>
+        <p style="margin: 0; color: #3F5547; font-size: 1.2rem;">
+            {% trans "Join our mission to combat desertification and restore Algeria's natural landscapes." %}
+        </p>
+    </div>
+
+    <div class="upgrade-request" style="background: #0F2A1D; color: #EAF2E4; border-radius: 20px; padding: clamp(22px, 4vw, 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;">
+        <div style="flex: 1 1 400px;">
+            <h2 style="margin: 0 0 12px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.8rem; letter-spacing: -0.02em;">{% trans "Ready to get started?" %}</h2>
+            <p style="margin: 0; opacity: 0.9;">{% trans "Explore active initiatives near you or create your own planting event." %}</p>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="{% url 'initiatives-list' %}" class="btn btn-solid">{% trans "Check the Map" %}</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'create-initiative' %}" class="btn btn-light">{% trans "Start Initiative" %}</a>
+            {% else %}
+                <a href="{% url 'account_signup' %}" class="btn btn-light">{% trans "Join Us" %}</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="card content-card">
+            <div style="width: 48px; height: 48px; border-radius: 12px; background: #DDEBD3; color: #17502C; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i class="fas fa-leaf fa-lg"></i>
+            </div>
+            <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">{% trans "Our Mission" %}</h3>
+                <p style="font-size: 0.95rem; color: #3F5547; margin: 0;">{% trans "Combating desertification through community-driven reforestation projects across the nation." %}</p>
+            </div>
+        </div>
+        <div class="card content-card">
+            <div style="width: 48px; height: 48px; border-radius: 12px; background: #D9E8F7; color: #1B4A75; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i class="fas fa-users fa-lg"></i>
+            </div>
+            <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">{% trans "Collective Action" %}</h3>
+                <p style="font-size: 0.95rem; color: #3F5547; margin: 0;">{% trans "Every tree counts. Join thousands of volunteers making a real difference in their local environment." %}</p>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

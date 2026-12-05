@@ -1,7 +1,7 @@
-{% extends "core/base.html" %}
-{% load i18n static leaflet_tags %}
+{% extends 'core/base.html' %}
+{% load static leaflet_tags %}
 
-{% block title %}{% trans "My profile in Khadra" %}{% endblock title %}
+{% block title %}My Khadra profile{% endblock title %}
 
 {% block css %}
   {{ block.super }}
@@ -10,155 +10,149 @@
 {% endblock css %}
 
 {% block content %}
-<section class="container my-5">
-  <div class="row">
-    <!-- Menu Button (Visible only on small screens) -->
-    <div class="col-12 d-md-none mb-3 text-right">
-      <button class="btn btn-outline-dark" type="button" data-toggle="collapse" data-target="#profileSidebar" aria-expanded="false" aria-controls="profileSidebar">
-        <i class="fas fa-cog mr-1"></i>{% trans "Account settings" %}
-      </button>
-    </div>
+<main style="max-width: 1120px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(22px, 4vw, 32px)">
 
-    <!-- Side Panel Navigation -->
-    <aside class="col-md-4 mb-4 collapse d-md-block" id="profileSidebar">
-      <div class="card shadow">
-        <div class="card-body">
-          <h5 class="card-title text-center text-dark">{% trans "Account Settings" %}</h5>
-          <hr>
-          <ul class="nav flex-column">
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'profile-update' %}">
-                <i class="fas fa-user-edit mr-2"></i> {% trans "Update Profile" %}
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'account_change_password' %}">
-                <i class="fas fa-key mr-2"></i>{% trans "Change Password" %}
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'account_email' %}">
-                <i class="fas fa-envelope mr-2"></i>{% trans "Manage Emails" %}
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'socialaccount_connections' %}">
-                <i class="fas fa-link mr-2"></i>{% trans "Manage Social Links" %}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </aside>
+    <nav aria-label="Account settings" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <a class="tab tab-on" href="{% url 'profile' %}" aria-current="page" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #0F2A1D; text-decoration: none; font-weight: 600; font-size: 0.95rem; background: #0F2A1D; color: #F3F6EF;">Profile</a>
+      <a class="tab" href="{% url 'profile-update' %}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #0F2A1D; text-decoration: none; font-weight: 600; font-size: 0.95rem; background: transparent; color: #0F2A1D;">Edit profile</a>
+      <a class="tab" href="{% url 'account_change_password' %}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #0F2A1D; text-decoration: none; font-weight: 600; font-size: 0.95rem; background: transparent; color: #0F2A1D;">Change password</a>
+      <a class="tab" href="{% url 'account_email' %}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #0F2A1D; text-decoration: none; font-weight: 600; font-size: 0.95rem; background: transparent; color: #0F2A1D;">Manage emails</a>
+    </nav>
 
-    <!-- Main Profile Content -->
-    <div class="col-md-8">
-      <div class="text-center bg-light mb-4">
-        <img src="{{ user.profile.get_profile_pic_256 }}" class="img-thumbnail rounded-circle shadow-lg p-3">
-        <div class="d-inline-flex flex-column align-items-center mt-4 mb-3">
-          <div class="d-flex align-items-end">
-            <h4 class="mb-0">{{ user.username }}</h4>
-            {% if user.profile.account_type == "volunteer" %}
-              <span class="badge badge-success ml-2 align-self-center py-1 px-2">
-                <i class="fas fa-seedling mr-1"></i> {% trans "Volunteer" %}
-              </span>
-            {% elif user.profile.account_type == "manager" %}
-              <span class="badge badge-info ml-2 align-self-center py-1 px-2">
-                <i class="fas fa-user-tie mr-1"></i> {% trans "Manager" %}
-              </span>
-            {% endif %}
-          </div>
-
-          {% if user.first_name or user.last_name %}
-            <p class="lead text-dark">
-              {{ user.first_name }} {{ user.last_name }}
-            </p>
-          {% endif %}
-          {% if user.profile.bio %}
-            <p class="mt-3 text-muted font-italic">
-              <i class="fas fa-quote-left mr-1 text-secondary"></i>{{ user.profile.bio }}
-            </p>
-          {% endif %}
-        </div>
-      </div>
-
-    <!-- Upgrade Request Section -->
-    {% if user.profile.account_type == "volunteer" %}
-      {% if user.profile.has_pending_upgrade_request %}
-        <div class="alert alert-info text-center shadow-sm">
-          <i class="fas fa-hourglass-half mr-1"></i>
-          {% trans "Your manager upgrade request is still pending approval." %}
-        </div>
+    <!-- Header Section -->
+    <section style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 28px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(18px, 4vw, 32px)">
+      {% if user.profile.profile_pic %}
+        <img src="{{ user.profile.profile_pic.url }}" alt="{{ user.username }}'s profile picture" style="flex: none; width: clamp(96px, 20vw, 128px); height: clamp(96px, 20vw, 128px); border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 6px #DDEBD3;">
       {% else %}
-        <div class="text-center mb-4">
-          <a href="{% url 'upgrade-request' %}" class="btn btn-outline-success">
-            <i class="fas fa-arrow-up mr-1"></i> {% trans "Request Manager Upgrade" %}
-          </a>
+        <div style="flex: none; width: clamp(96px, 20vw, 128px); height: clamp(96px, 20vw, 128px); border-radius: 999px; background: #1E6B3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3rem); letter-spacing: -0.02em; box-shadow: 0 0 0 6px #DDEBD3">
+          {{ user.username|slice:":2"|upper }}
         </div>
       {% endif %}
-    {% endif %}
 
-      <!-- User Info -->
-      <section class="card mb-4 shadow">
-        <div class="card-body">
-          <h2 class="h5 mb-4 text-center text-dark">
-            <i class="fas fa-user-circle mr-2"></i> {% trans "Contact & Location Info" %}
-          </h2>
+      <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1; letter-spacing: -0.03em">{{ user.username }}</h1>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: #DDEBD3; color: #17502C">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"></path><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"></path><path d="M12 12c0-2.5-2-4.5-5-4.5 0 2.5 2 4.5 5 4.5Z"></path></svg>
+            {{ user.profile.get_account_type_display }}
+          </span>
+        </div>
+        {% if user.first_name or user.last_name %}
+          <div style="font-size: 1.15rem; color: #2F4A3A">{{ user.first_name }} {{ user.last_name }}</div>
+        {% endif %}
+        <p style="margin: 0; color: #3F5547; max-width: 52ch">{{ user.profile.bio|default:"No bio provided." }}</p>
+      </div>
 
-          <p class="mb-3">
-            <i class="fas fa-envelope text-primary mr-2"></i>
-            <strong>{% trans "Email" %}:</strong>
-            {{ user.email|escape }}
-          </p>
+      <a class="btn btn-line" href="{% url 'profile-update' %}" style="border-color: #0F2A1D; color: #0F2A1D; background: transparent; padding: 0 24px; min-height: 48px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none;">Edit profile</a>
+    </section>
 
-          <p class="mb-3">
-            <i class="fas fa-phone-alt text-success mr-2"></i>
-            <strong>{% trans "Phone Number" %}:</strong>
-            {{ user.profile.phone_number.as_national|default:""|escape }}
-          </p>
+    <!-- Main Grid Content -->
+    <div style="display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 32px); align-items: flex-start">
 
-          <p class="mb-4">
-            <i class="fas fa-city text-info mr-2"></i>
-            <strong>{% trans "City" %}:</strong>
-            {{ user.profile.city.name }}
-          </p>
+      <!-- Left / Primary Column -->
+      <div style="flex: 999 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 
-          <!-- Map Container -->
-          <div id="map">{% leaflet_map "main" %}</div>
+        <!-- Manager Invitation Card -->
+        {% if user.profile.account_type == 'volunteer' %}
+          <section style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; background: #0F2A1D; color: #EAF2E4; border-radius: 20px; padding: clamp(22px, 4vw, 32px)">
+            <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+              <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.6rem; letter-spacing: -0.015em; line-height: 1.15">Want to help review plantings?</div>
+              <p style="margin: 0; color: #B9CDBE; font-size: 0.97rem">Managers create initiatives, approve new ones and review requests from other volunteers.</p>
+            </div>
+            {% if user.profile.has_pending_upgrade_request %}
+              <button disabled class="btn btn-light" style="background: #EAF2E4; color: #0F2A1D; border-radius: 999px; padding: 0 24px; min-height: 48px; font-weight: 600; border: none; opacity: 0.8;">Request Pending</button>
+            {% else %}
+              <a class="btn btn-light" href="{% url 'upgrade-request' %}" style="background: #F3F6EF; color: #0F2A1D; border-radius: 999px; padding: 0 24px; min-height: 48px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center;">Request manager upgrade</a>
+            {% endif %}
+          </section>
+        {% endif %}
+
+        <!-- Activity -->
+        <section style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 28px); display: flex; flex-direction: column; gap: 18px">
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.01em">Tree-planting activity</h2>
+          
+          {% if user.initiatives_joined.all %}
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              {% for initiative in user.initiatives_joined.all %}
+                <a href="{% url 'initiative-detail' initiative.id %}" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border: 1px solid #E4EDDC; border-radius: 12px; text-decoration: none; color: inherit; background: #F8FAF5;">
+                  <div>
+                    <div style="font-weight: 700; color: #0F2A1D;">{{ initiative.city }}</div>
+                    <div style="font-size: 0.88rem; color: #3F5547;">{{ initiative.scheduled_datetime|date:"D, M j, Y" }}</div>
+                  </div>
+                  <span style="font-weight: 600; color: #1E6B3A; font-size: 0.9rem;">View initiative &rarr;</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: clamp(18px, 4vw, 36px) 12px; border: 1.5px dashed #B9CDB0; border-radius: 16px; background: #F8FAF5">
+              <svg width="96" height="80" viewBox="0 0 96 80" aria-hidden="true">
+                <path d="M8 70H88" stroke="#1E6B3A" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M48 70V40" stroke="#5B4A3A" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M48 42c0-12 8-20 22-20 0 12-8 20-22 20Z" fill="#47A464"></path>
+                <path d="M48 52c0-10-7-17-20-17 0 10 7 17 20 17Z" fill="#2E8B4E"></path>
+              </svg>
+              <div style="font-weight: 600">No planting records yet</div>
+              <p style="margin: 0; color: #3F5547; max-width: 36ch; font-size: 0.97rem">Join an initiative and your contributions by location will show up here.</p>
+              <a class="btn btn-solid" href="{% url 'initiatives-list' %}" style="background: #1E6B3A; color: #FFFFFF; border-radius: 999px; padding: 0 24px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none;">Find an initiative</a>
+            </div>
+          {% endif %}
+        </section>
+
+        <!-- Coming soon -->
+        <section style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(20px, 4vw, 28px); display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.01em">Coming soon</h2>
+            <span style="padding: 3px 12px; border-radius: 999px; background: #E6E8E2; color: #2F3A33; font-size: 0.8rem; font-weight: 600">Not yet available</span>
+          </div>
+          <div style="display: flex; gap: 14px">
+            <div style="width: 56px; height: 56px; border-radius: 999px; background: #EEF2EA; border: 1.5px dashed #B9CDB0; display: flex; align-items: center; justify-content: center; color: #8AA194">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+            </div>
+            <div style="width: 56px; height: 56px; border-radius: 999px; background: #EEF2EA; border: 1.5px dashed #B9CDB0; display: flex; align-items: center; justify-content: center; color: #8AA194">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+            </div>
+            <div style="width: 56px; height: 56px; border-radius: 999px; background: #EEF2EA; border: 1.5px dashed #B9CDB0; display: flex; align-items: center; justify-content: center; color: #8AA194">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+            </div>
+          </div>
+          <p style="margin: 0; color: #3F5547; font-size: 0.97rem">Badges, achievements and community impact will be displayed here.</p>
+        </section>
+      </div>
+
+      <!-- Right Column / Details Sidebar -->
+      <aside style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: 0; overflow: hidden">
+        <div style="padding: clamp(20px, 4vw, 28px); display: flex; flex-direction: column; gap: 16px">
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.01em">Your details</h2>
+          <div style="display: flex; align-items: flex-start; gap: 12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+            <div style="min-width: 0"><div style="font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">Email</div><div style="overflow-wrap: anywhere">{{ user.email }}</div></div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"></path></svg>
+            <div style="min-width: 0"><div style="font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">Phone</div><div>{{ user.profile.phone_number|default:"Not provided" }}</div></div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+            <div style="min-width: 0"><div style="font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">City</div><div>{{ user.profile.city.name|default:"Not specified" }}</div></div>
+          </div>
+        </div>
+        
+        {% if user.profile.geo_location %}
+          <div style="height: 280px; width: 100%;">
+            {% leaflet_map "profile_map" callback="window.init_profile_map" %}
+          </div>
           <script>
-            window.addEventListener("map:init", function (e) {
-              var detail = e.detail;
-              var lon = {{ user.profile.geo_location.x }};
+            function init_profile_map(map, options) {
               var lat = {{ user.profile.geo_location.y }};
-              L.marker([lat, lon]).addTo(detail.map).bindPopup("{% trans 'Your Location' %}").openPopup();
-              detail.map.setView([lat, lon], 15);
-            }, false);
+              var lng = {{ user.profile.geo_location.x }};
+              map.setView([lat, lng], 10);
+              L.marker([lat, lng]).addTo(map);
+            }
           </script>
-        </div>
-      </section>
+        {% endif %}
+      </aside>
 
-      <!-- Tree Planting Activity -->
-      <section class="card mb-4 shadow">
-        <div class="card-body">
-          <h2 class="h5 mb-3 text-center">{% trans "Tree-Planting Activity" %}</h2>
-          <h3 class="h6 mt-4">{% trans "Contributions by Location" %}</h3>
-          <ul class="list-group list-group-flush">
-            <li class="list-group-item text-muted">
-              {% trans "No planting records available." %}
-            </li>
-          </ul>
-        </div>
-      </section>
+    </div>
 
-      <!-- Future Features -->
-      <section class="card shadow">
-        <div class="card-body">
-          <h2 class="h5 mb-3 text-center">{% trans "Coming Soon" %}</h2>
-          <p class="text-muted">{% trans "Badges, achievements, and community impact will be displayed here." %}</p>
-        </div>
-      </section>
-
-    </div> <!-- end of main profile column -->
-  </div> <!-- end of row -->
-</section>
-{% endblock %}
+</main>
+{% endblock content %}

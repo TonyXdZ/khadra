@@ -26,6 +26,12 @@ class ProfileCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     template_name = 'users/profile_create.html'
     success_url = reverse_lazy('home')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        return context
+
     def test_func(self):
         # User already have a profile
         if hasattr(self.request.user, 'profile') :
@@ -49,12 +55,18 @@ class MyProfileView(LoginRequiredMixin, TemplateView):
     
     template_name = 'users/profile.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        return context
+
     def get(self, request, *args, **kwargs):
-        context = self.get_context_data( ** kwargs)
+        context = self.get_context_data(**kwargs)
         if not hasattr(self.request.user, 'profile'):
-            messages.warning( self.request, users_messages['UNCOMPLETE_SIGN_UP_WARNING'])
+            messages.warning(self.request, users_messages['UNCOMPLETE_SIGN_UP_WARNING'])
             return redirect('create-profile')
-        return render(request, self.template_name, context )
+        return self.render_to_response(context)
 
 
 class ProfileUpdateView(LoginRequiredMixin, TemplateView):
@@ -62,6 +74,8 @@ class ProfileUpdateView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
         context['user_form'] = UserUpdateForm(instance=self.request.user)
         context['profile_form'] = ProfileUpdateForm(instance=self.request.user.profile)
         return context
@@ -86,26 +100,34 @@ class PublicProfileView(LoginRequiredMixin, TemplateView):
     template_name = 'users/public_profile.html'
     model = UserModel
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        user = get_object_or_404( UserModel, username=kwargs['username'] )     
+        context['user'] = user
+        return context
+
     def get(self, request, *args, **kwargs):
-        context = self.get_context_data( ** kwargs)
-        user = get_object_or_404( UserModel, username=kwargs['username'] )
+        context = self.get_context_data(**kwargs)
+        user = get_object_or_404(UserModel, username=kwargs['username'])
 
         if user == self.request.user:
             return redirect('profile')
         else:
-            return render(request, self.template_name, context )
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        user = get_object_or_404( UserModel, username=kwargs['username'] )     
-        context['user'] = user
-        return context
+            return self.render_to_response(context)
 
 class UpgradeRequestView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = UpgradeRequest
     template_name = 'users/upgrade_request.html'
     form_class = UpgradeRequestForm
     success_url = reverse_lazy('profile')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        return context
 
     def test_func(self):
         user = self.request.user
@@ -139,6 +161,14 @@ class UpgradeRequestReviewView(LoginRequiredMixin, UserPassesTestMixin, DetailVi
     model = UpgradeRequest
     context_object_name = 'upgrade_request'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        # Add the review form to the context for GET requests
+        context['review_form'] = UpgradeRequestReviewForm() # Pass initial data if needed
+        return context
+
     def test_func(self):
         upgrade_request = self.get_object()
 
@@ -160,12 +190,6 @@ class UpgradeRequestReviewView(LoginRequiredMixin, UserPassesTestMixin, DetailVi
 
         # If all checks pass, grant access
         return True
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        # Add the review form to the context for GET requests
-        context['review_form'] = UpgradeRequestReviewForm() # Pass initial data if needed
-        return context
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object() # Get the initiative instance

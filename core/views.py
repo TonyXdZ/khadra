@@ -23,6 +23,12 @@ from users.messages import users_messages
 class HomeView(TemplateView):
     template_name = 'core/home.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        return context
+
 
 class CreateInitiativeView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     template_name = 'core/create_initiative.html'
@@ -37,6 +43,12 @@ class CreateInitiativeView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         else:
             self.permission_denied_message = core_messages['MANAGERS_ONLY']
             return False
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+        return context
 
     def form_valid(self, form):
         geo_location = form.instance.geo_location
@@ -55,6 +67,8 @@ class InitiativeDetails(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, *args, **kwargs):
         context = super(InitiativeDetails, self).get_context_data(*args, **kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
         initiative = context["initiative"]
         joined_volunteers = initiative.volunteers.all()
         joined_volunteers_count = joined_volunteers.count()
@@ -109,6 +123,8 @@ class InitiativeReviewView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
         # Add the review form to the context for GET requests
         context['review_form'] = InitiativeReviewForm() # Pass initial data if needed
         return context
@@ -141,18 +157,49 @@ class InitiativeListView(LoginRequiredMixin, ListView):
     context_object_name = 'initiatives'
     template_name = 'core/initiatives_list.html'
 
-    def get_queryset(self):
-        queryset = super().get_queryset()
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context['notifications'] = self.request.user.notifications.all()
+            
+        # Calculate status counts
         user = self.request.user
-        
-        # Status filtering
+        queryset = Initiative.objects.all()
         if user.profile.account_type == 'manager':
             queryset = queryset.filter(status__in=['upcoming', 'ongoing', 'under_review'])
         else:  # volunteer
             queryset = queryset.filter(status__in=['upcoming', 'ongoing'])
+            
+        context['status_counts'] = {
+            'all': queryset.count(),
+            'under_review': queryset.filter(status='under_review').count(),
+            'upcoming': queryset.filter(status='upcoming').count(),
+            'ongoing': queryset.filter(status='ongoing').count(),
+        }
+        
+        # Add current_status for active filter highlighting
+        context['current_status'] = self.request.GET.get('status', 'all')
+        
+        return context
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        user = self.request.user
+        
+        # Apply status filter if present
+        status = self.request.GET.get('status', 'all')
+        if status != 'all':
+            queryset = queryset.filter(status=status)
+        else:
+            # Maintain existing access rules for default view
+            if user.profile.account_type == 'manager':
+                queryset = queryset.filter(status__in=['upcoming', 'ongoing', 'under_review'])
+            else:
+                queryset = queryset.filter(status__in=['upcoming', 'ongoing'])
         
         # Distance sorting
         if user.profile.geo_location:
+            from django.contrib.gis.db.models.functions import Distance
             queryset = queryset.annotate(
                 distance=Distance('geo_location', user.profile.geo_location)
             ).order_by('distance')

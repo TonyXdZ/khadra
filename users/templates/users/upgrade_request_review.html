@@ -1,98 +1,86 @@
 {% extends "core/base.html" %}
-{% load i18n crispy_forms_tags %}
+{% load crispy_forms_tags %}
 
-{% block title %}{% trans "Review a request for an upgrade to manager in Khadra" %}{% endblock title %}
+{% block title %}Review Upgrade Request - Khadra{% endblock title %}
 
 {% block content %}
-<div class="container my-4">
-    <!-- Page Header -->
-    <div class="text-center mb-3">
-        <h2 class="mb-2">
-            <i class="fas fa-user-check text-primary mr-2"></i>
-            {% trans "Review Upgrade Request" %}
-        </h2>
-        <p class="lead text-muted">
-            <i class="fas fa-user mr-1"></i> {{ upgrade_request.user.username }}
-        </p>
+<main style="max-width: 900px; margin: 0 auto; padding: clamp(28px, 6vw, 56px) 20px">
+    
+    <a href="{% url 'notifications-list' %}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: #1E6B3A; text-decoration: none; margin-bottom: 24px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      Back to notifications
+    </a>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px">
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; color: #0F2A1D;">Review Upgrade Request</h1>
+        <p style="margin: 0; color: #3F5547; font-size: 1.05rem;">Evaluate volunteer upgrade request to manager.</p>
     </div>
-    <hr>
-    <div class="row">
-        <!-- User Information -->
-        <div class="col-12 col-lg-5 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <img src="{{ upgrade_request.user.profile.get_profile_pic_256 }}" 
-                         alt="{% trans 'Profile Picture' %}" 
-                         class="img-thumbnail rounded-circle shadow-lg p-3" width="256" height="256">
-                    <h5 class="card-title mb-1">{{ upgrade_request.user.username }}</h5>
-                    <p class="text-muted small mb-3">
-                        <i class="fas fa-calendar-alt mr-1"></i>
-                        {% trans "Joined" %} {{ upgrade_request.user.date_joined|date:"M d, Y" }}
-                    </p>
-                    
-                    <ul class="list-group list-group-flush text-left">
-                        <li class="list-group-item">
-                            <i class="fas fa-id-card mr-2 text-secondary"></i>
-                            <strong>{% trans "Name" %}: </strong>
-                            {% if upgrade_request.user.first_name or upgrade_request.user.last_name %}
-                                {{ upgrade_request.user.first_name }} {{ upgrade_request.user.last_name }}
-                            {% else %}
-                                <span class="text-muted">{% trans "Not provided" %}</span>
-                            {% endif %}
-                        </li>
-                        <li class="list-group-item">
-                            <i class="fas fa-city mr-2 text-secondary"></i>
-                            <strong>{% trans "City" %}: </strong>{{ upgrade_request.user.profile.city }}
-                        </li>
-                        <li class="list-group-item">
-                            <i class="fas fa-phone mr-2 text-secondary"></i>
-                            <strong>{% trans "Phone" %}: </strong>{{ upgrade_request.user.profile.phone_number }}
-                        </li>
-                    </ul>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        
+        <!-- User Profile Card -->
+        <div style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px;">
+            <img src="{{ upgrade_request.user.profile.get_profile_pic_256 }}" alt="Profile Picture" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #DCE6D2;">
+            <div>
+                <h3 style="margin: 0 0 4px 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; color: #0F2A1D;">{{ upgrade_request.user.username }}</h3>
+                <p style="margin: 0; color: #738A7A; font-size: 0.9rem;">Joined {{ upgrade_request.user.date_joined|date:"M d, Y" }}</p>
+            </div>
+
+            <div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; text-align: left;">
+                <div style="background: #F8FBF6; padding: 12px 16px; border-radius: 12px; border: 1px solid #E4EDDC;">
+                    <div style="font-size: 0.8rem; color: #738A7A; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Full Name</div>
+                    <div style="font-weight: 600; color: #0F2A1D; margin-top: 2px;">
+                        {% if upgrade_request.user.first_name or upgrade_request.user.last_name %}
+                            {{ upgrade_request.user.first_name }} {{ upgrade_request.user.last_name }}
+                        {% else %}
+                            <span style="color: #738A7A; font-weight: normal;">Not provided</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="background: #F8FBF6; padding: 12px 16px; border-radius: 12px; border: 1px solid #E4EDDC;">
+                    <div style="font-size: 0.8rem; color: #738A7A; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">City</div>
+                    <div style="font-weight: 600; color: #0F2A1D; margin-top: 2px;">{{ upgrade_request.user.profile.city|default:"Not provided" }}</div>
+                </div>
+                <div style="background: #F8FBF6; padding: 12px 16px; border-radius: 12px; border: 1px solid #E4EDDC;">
+                    <div style="font-size: 0.8rem; color: #738A7A; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Phone</div>
+                    <div style="font-weight: 600; color: #0F2A1D; margin-top: 2px;">{{ upgrade_request.user.profile.phone_number|default:"Not provided" }}</div>
                 </div>
             </div>
         </div>
 
-        <!-- Request & Review -->
-        <div class="col-12 col-lg-7 mb-4">
-            <!-- Motivation -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-info text-white">
-                    <i class="fas fa-lightbulb mr-2"></i>{% trans "Motivation" %}
+        <!-- Motivation & Review Form -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Motivation Box -->
+            <div style="background: #F3F6EF; border: 1px solid #DCE6D2; border-radius: 20px; padding: 24px;">
+                <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; color: #1E6B3A; font-size: 1.1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Motivation statement
                 </div>
-                <div class="card-body">
-                    <blockquote class="blockquote text-center mb-0">
-                        <p class="font-italic text-dark">
-                            {{ upgrade_request.motivation|linebreaks }}
-                        </p>
-                        <footer class="blockquote-footer mt-2">
-                            <i class="fas fa-user-edit mr-1"></i>{{ upgrade_request.user.username }}
-                        </footer>
-                    </blockquote>
-                </div>
+                <blockquote style="margin: 0; color: #3F5547; font-size: 1rem; line-height: 1.6; font-style: italic;">
+                    "{{ upgrade_request.motivation }}"
+                </blockquote>
             </div>
 
             <!-- Review Form -->
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white">
-                    <i class="fas fa-vote-yea mr-2"></i>{% trans "Your Review" %}
+            <form method="post" style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+                {% csrf_token %}
+                <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; color: #0F2A1D; font-size: 1.1rem;">Submit your vote</div>
+                
+                {{ review_form|crispy }}
+
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px;">
+                    <button type="submit" style="background: #1E6B3A; color: #FFFFFF; min-height: 48px; padding: 0 24px; border-radius: 999px; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Submit review
+                    </button>
+                    <a href="{% url 'notifications-list' %}" style="border: 1.5px solid #0F2A1D; color: #0F2A1D; background: transparent; min-height: 48px; padding: 0 24px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem;">Cancel</a>
                 </div>
-                <div class="card-body">
-                    <form method="post">
-                        {% csrf_token %}
-                        {{ review_form|crispy }}
-                        <div class="text-center mt-4">
-                            <button type="submit" class="btn btn-success btn-lg mr-2">
-                                <i class="fas fa-paper-plane mr-1"></i>{% trans "Submit" %}
-                            </button>
-                            <a href="{% url 'initiatives-list' %}" class="btn btn-outline-secondary btn-lg">
-                                <i class="fas fa-arrow-left mr-1"></i>{% trans "Back" %}
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
+            </form>
+
         </div>
+
     </div>
-</div>
+
+</main>
 {% endblock content %}

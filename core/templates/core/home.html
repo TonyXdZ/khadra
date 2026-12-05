@@ -1,199 +1,282 @@
 {% extends "core/base.html" %}
-{% load static i18n crispy_forms_tags %}
-{% get_current_language as LANGUAGE_CODE %}
+{% load static %}
 
-{% block title %}{% trans "Welcome to Khadra, Lets make Algeria green again." %}{% endblock title %}
+{% block title %}Khadra — Reforesting Algeria{% endblock title %}
+
 {% block css %}
-<!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-  <!-- Bootstrap 4.6 CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-  <style>
-    .hero-section {
-        background-image: url('https://i.ibb.co/VpvqKQG6/leaves.png');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        min-height: 80vh;
-        position: relative;
-    }
-
-    .hero-section::before {
-        content: "";
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        background-color: rgba(0, 0, 0, 0.5); /* Dark overlay */
-        z-index: 1;
-    }
-
-    .hero-section .container {
-        position: relative;
-        z-index: 2;
-    }
-    .khadra-brand-font {
-      font-family: 'Noto Serif', serif;
-      font-weight: 700;
-    }
-    .bg-green-custom {
-      background-color: #064e3b;
-    }
-    .icon-btn {
-      background: none;
-      border: none;
-      color: #f8f9fa;
-    }
-    .badge-notify {
-      position: absolute;
-      top: 0;
-      right: 0;
-      font-size: 0.7rem;
-      padding: 2px 5px;
-      border-radius: 50%;
-    }
-    .footer-links a {
-      color: rgba(255,255,255,0.7);
-      text-decoration: none;
-    }
-    .footer-links a:hover {
-      color: #fff;
-      text-decoration: underline;
-    }
-  </style>
+{{ block.super }}
+<style>
+  .tree { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.6s cubic-bezier(.2,.8,.2,1) both; }
+  .pulse { transform-box: fill-box; transform-origin: 50% 50%; animation: ping 2.4s ease-out infinite; }
+  @keyframes grow { from { transform: scale(.35); } to { transform: scale(1); } }
+  @keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tree, .pulse, .btn { animation: none; transition: none; } }
+  .steps { display: flex; flex-direction: column; }
+  .step { display: flex; gap: 18px; flex: 1 1 0; min-width: 0; }
+  .step-rail { display: flex; flex-direction: column; align-items: center; flex: none; }
+  .step-icon { width: 64px; height: 64px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-line { flex: 1; width: 2px; min-height: 28px; margin: 8px 0; background: #36604A; }
+  .step-body { padding-bottom: 32px; min-width: 0; }
+  .step:last-child .step-line { display: none; }
+  .step:last-child .step-body { padding-bottom: 0; }
+  @media (min-width: 900px) {
+    .steps { flex-direction: row; }
+    .step { flex-direction: column; gap: 20px; padding-right: 8px; }
+    .step-rail { flex-direction: row; width: 100%; }
+    .step-icon { width: 76px; height: 76px; }
+    .step-line { width: auto; height: 2px; min-height: 0; margin: 0 8px 0 14px; }
+    .step-body { padding-bottom: 0; }
+  }
+</style>
 {% endblock css %}
 
 {% block content %}
-<!-- Hero Section -->
-<section id="home" class="hero-section bg-dark py-5 rounded-bottom shadow">
-    <div class="container text-center position-relative">
-        <h1 class="display-4 text-light font-weight-bold mb-4">
-            {% trans "Reforesting Algeria, One Tree at a Time" %}
-        </h1>
-        <p class="lead text-light mb-4 mx-auto" style="max-width: 720px;">
-            {% trans "Join Khadra in our mission to reforest Algeria, for a sustainable and vibrant future." %}
-        </p>
-        <div class="d-flex justify-content-center flex-wrap">
-            {% if user.is_authenticated %}
-            <a href="#" class="btn btn-outline-light btn-lg font-weight-bold mx-2 mb-2">
-                {% trans "Check the map" %}
-            </a>
-            <a href="#" class="btn btn-outline-light btn-lg font-weight-bold mx-2 mb-2">
-                {% trans "Go to leaderboard" %}
-            </a>
-            {% else %}
-            <a href="{% url 'account_signup' %}" class="btn btn-outline-light btn-lg font-weight-bold mx-2 mb-2">
-                {% trans "Get Started" %}
-            </a>
-            <a href="{% url 'account_login' %}" class="btn btn-outline-light btn-lg font-weight-bold mx-2 mb-2">
-                {% trans "Login" %}
-            </a>
-            {% endif %}
-        </div>
-    </div>
-</section>
+<div style="width: 100%; background: #F3F6EF; color: #0F2A1D; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.6; overflow-x: hidden">
 
-<!-- About Us Section -->
-<section id="about" class="py-5">
-    <div class="container">
-        <h2 class="text-center text-success mb-5 display-4">{% trans "About Khadra" %}</h2>
-        <div class="row align-items-center">
-            <div class="col-md-6 mb-4 mb-md-0">
-                <img src="https://i.ibb.co/5XhC1wgR/implant.png" alt="Khadra planting trees" class="img-fluid rounded shadow">
-            </div>
-            <div class="col-md-6">
-                <p class="text-secondary lead mb-3">
-                    {% trans "Khadra, meaning green in Arabic, is a passionate non-profit organization dedicated to combating desertification and restoring Algeria's natural landscapes. Our core mission is to plant millions of trees across the country, transforming arid lands into thriving ecosystems." %}
-                </p>
-                <p class="text-secondary lead">
-                    {% trans "We believe in the power of collective action and sustainable practices. Through community engagement, educational programs, and strategic partnerships, Khadra aims to foster a greener, healthier Algeria for future generations. Our vision is an Algeria where lush forests thrive, biodiversity flourishes, and communities live in harmony with nature." %}
-                </p>
-            </div>
-        </div>
+  <!-- HERO -->
+  <section id="top" style="padding-top: clamp(40px, 8vw, 88px)">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+      <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">Non-profit reforestation platform for Algeria</div>
+      <h1 style="margin: 0; max-width: 14ch; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.9rem, 10.5vw, 6.6rem); line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance">Reforesting Algeria, one tree at a time.</h1>
+      <p style="margin: 0; max-width: 40ch; font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #3F5547">Khadra connects volunteers with tree-planting initiatives across the country, so joining an effort takes one click.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px">
+        <a class="btn" href="#how" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; background: #0F2A1D; color: #F3F6EF; border-radius: 999px; text-decoration: none; font-weight: 600">See how it works</a>
+        <a class="btn" href="{% url 'initiatives-list' %}" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 1.5px solid #0F2A1D; border-radius: 999px; text-decoration: none; font-weight: 600">Get involved</a>
+      </div>
     </div>
-</section>
 
-<!-- Our Impact Section -->
-<section id="impact" class="bg-light py-5">
-    <div class="container">
-        <h2 class="text-center text-success mb-5 display-4">{% trans "Our Impact So Far" %}</h2>
-        <div class="row text-center">
-            <div class="col-md-4 mb-4">
-                <div class="card p-4 shadow">
-                    <div class="text-success h1 font-weight-bold mb-2">1M+</div>
-                    <p class="lead text-secondary">{% trans "Trees Planted" %}</p>
-                </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="card p-4 shadow">
-                    <div class="text-success h1 font-weight-bold mb-2">250+</div>
-                    <p class="lead text-secondary">{% trans "Reforestation Sites" %}</p>
-                </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="card p-4 shadow">
-                    <div class="text-success h1 font-weight-bold mb-2">10K</div>
-                    <p class="lead text-secondary">{% trans "Volunteers Engaged" %}</p>
-                </div>
-            </div>
-        </div>
-        <div class="text-center mt-4">
-            <a href="#{# url to the main map view with current implanting site and previous sites #}" class="btn btn-outline-success btn-lg font-weight-bold">
-                {% trans "View Our Projects" %}
-            </a>
-        </div>
-    </div>
-</section>
+    <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="display: block; width: 100%; height: clamp(200px, 34vw, 380px); margin-top: clamp(24px, 5vw, 56px)">
+      <circle cx="330" cy="160" r="130" fill="#E4EFD8"></circle>
+      <circle cx="880" cy="64" r="20" fill="#C7352A"></circle>
+      <circle cx="889" cy="58" r="17" fill="#F3F6EF"></circle>
 
-<!-- How You Can Help Section -->
-<section id="help" class="py-5">
-    <div class="container">
-        <h2 class="text-center text-success mb-5 display-4">{% trans "How You Can Help" %}</h2>
-        <div class="row justify-content-center">
-            <div class="col-md-6 mb-4">
-                <div class="card text-center p-4 shadow">
-                    <div class="display-3 text-success mb-3">🤝</div>
-                    <h3 class="h4 font-weight-bold mb-3 text-success">{% trans "Volunteer" %}</h3>
-                    <p class="text-secondary mb-4">
-                        {% trans "Join our team and get your hands dirty planting trees!" %}
-                    </p>
-                    <a href="{% url 'account_signup' %}" class="btn btn-success font-weight-bold">
-                        {% trans "Become a Volunteer" %}
-                    </a>
-                </div>
+      <!-- back row -->
+      <g transform="translate(90 298) scale(0.8)"><g class="tree" style="animation-delay: 0.1s"><rect x="-5" y="-70" width="10" height="70" fill="#8A9A7B"></rect><circle cx="0" cy="-98" r="46" fill="#9CCB86"></circle><circle cx="-16" cy="-108" r="26" fill="#B5DAA2"></circle></g></g>
+      <g transform="translate(250 298) scale(0.75)"><g class="tree" style="animation-delay: 0.25s"><rect x="-4" y="-40" width="8" height="40" fill="#8A9A7B"></rect><polygon points="0,-140 -50,-45 50,-45" fill="#7FB06E"></polygon><polygon points="0,-170 -40,-90 40,-90" fill="#8FBE7D"></polygon><polygon points="0,-200 -28,-130 28,-130" fill="#9CCB86"></polygon></g></g>
+      <g transform="translate(470 298) scale(0.7)"><g class="tree" style="animation-delay: 0.4s"><rect x="-5" y="-70" width="10" height="70" fill="#8A9A7B"></rect><circle cx="0" cy="-98" r="46" fill="#9CCB86"></circle><circle cx="-16" cy="-108" r="26" fill="#B5DAA2"></circle></g></g>
+      <g transform="translate(700 298) scale(0.8)"><g class="tree" style="animation-delay: 0.55s"><rect x="-4" y="-40" width="8" height="40" fill="#8A9A7B"></rect><polygon points="0,-140 -50,-45 50,-45" fill="#7FB06E"></polygon><polygon points="0,-170 -40,-90 40,-90" fill="#8FBE7D"></polygon><polygon points="0,-200 -28,-130 28,-130" fill="#9CCB86"></polygon></g></g>
+      <g transform="translate(930 298) scale(0.75)"><g class="tree" style="animation-delay: 0.7s"><rect x="-5" y="-70" width="10" height="70" fill="#8A9A7B"></rect><circle cx="0" cy="-98" r="46" fill="#9CCB86"></circle><circle cx="-16" cy="-108" r="26" fill="#B5DAA2"></circle></g></g>
+      <g transform="translate(1110 298) scale(0.7)"><g class="tree" style="animation-delay: 0.85s"><rect x="-4" y="-40" width="8" height="40" fill="#8A9A7B"></rect><polygon points="0,-140 -50,-45 50,-45" fill="#7FB06E"></polygon><polygon points="0,-170 -40,-90 40,-90" fill="#8FBE7D"></polygon><polygon points="0,-200 -28,-130 28,-130" fill="#9CCB86"></polygon></g></g>
+
+      <!-- front row -->
+      <g transform="translate(40 298) scale(1.1)"><g class="tree" style="animation-delay: 0.3s"><rect x="-4" y="-40" width="8" height="40" fill="#3A2F25"></rect><polygon points="0,-140 -50,-45 50,-45" fill="#17502C"></polygon><polygon points="0,-170 -40,-90 40,-90" fill="#1C5E34"></polygon><polygon points="0,-200 -28,-130 28,-130" fill="#21703E"></polygon></g></g>
+      <g transform="translate(180 298) scale(1)"><g class="tree" style="animation-delay: 0.45s"><rect x="-5" y="-70" width="10" height="70" fill="#3A2F25"></rect><circle cx="0" cy="-98" r="46" fill="#1E6B3A"></circle><circle cx="-16" cy="-108" r="26" fill="#2E8B4E"></circle></g></g>
+      <g transform="translate(350 298) scale(1.25)"><g class="tree" style="animation-delay: 0.6s"><rect x="-4" y="-40" width="8" height="40" fill="#3A2F25"></rect><polygon points="0,-140 -50,-45 50,-45" fill="#17502C"></polygon><polygon points="0,-170 -40,-90 40,-90" fill="#1C5E34"></polygon><polygon points="0,-200 -28,-130 28,-130" fill="#21703E"></polygon></g></g>
+      <g transform="translate(560 298) scale(1.15)"><g class="tree" style="animation-delay: 0.75s"><rect x="-5" y="-70" width="10" height="70" fill="#3A2F25"></rect><circle cx="0" cy="-98" r="46" fill="#2E8B4E"></circle><circle cx="-16" cy="-108" r="26" fill="#47A464"></circle></g></g>
+      <g transform="translate(800 298) scale(1.3)"><g class="tree" style="animation-delay: 0.9s"><rect x="-5" y="-70" width="10" height="70" fill="#3A2F25"></rect><circle cx="0" cy="-98" r="46" fill="#1E6B3A"></circle><circle cx="-16" cy="-108" r="26" fill="#2E8B4E"></circle></g></g>
+      <g transform="translate(1010 298) scale(1.15)"><g class="tree" style="animation-delay: 1.05s"><rect x="-4" y="-40" width="8" height="40" fill="#3A2F25"></rect><polygon points="0,-140 -50,-45 50,-45" fill="#17502C"></polygon><polygon points="0,-170 -40,-90 40,-90" fill="#1C5E34"></polygon><polygon points="0,-200 -28,-130 28,-130" fill="#21703E"></polygon></g></g>
+      <g transform="translate(1150 298) scale(1)"><g class="tree" style="animation-delay: 1.2s"><rect x="-5" y="-70" width="10" height="70" fill="#3A2F25"></rect><circle cx="0" cy="-98" r="46" fill="#2E8B4E"></circle><circle cx="-16" cy="-108" r="26" fill="#47A464"></circle></g></g>
+
+      <!-- ground -->
+      <path d="M0 288 C200 276 380 292 600 284 C820 276 1000 292 1200 282 L1200 320 L0 320 Z" fill="#1E6B3A"></path>
+      <path d="M0 306 C300 296 700 316 1200 302 L1200 320 L0 320 Z" fill="#0F2A1D"></path>
+    </svg>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="padding: clamp(56px, 10vw, 112px) 0">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(32px, 6vw, 56px)">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 640px">
+        <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">For volunteers</div>
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(1.9rem, 5.5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance">Find a planting site. Show up. Plant.</h2>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 56px); align-items: stretch">
+        <!-- map illustration -->
+        <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="position: relative; border-radius: 20px; overflow: hidden; background: #E4EFD8; border: 1px solid #CFE0C2">
+            <svg viewBox="0 0 400 462" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block; width: 100%; height: auto; aspect-ratio: 400 / 462">
+              <rect width="400" height="462" fill="#E4EFD8"></rect>
+              <path d="M0 60H400M0 130H400M0 200H400M0 270H400M0 340H400M0 410H400M70 0V462M150 0V462M230 0V462M310 0V462" stroke="#D2E2C6" stroke-width="1" fill="none"></path>
+              <path d="M136.1 52.9 L141.1 51.0 L149.5 49.2 L157.0 43.4 L162.4 40.4 L167.9 38.1 L174.5 36.2 L181.3 30.2 L195.1 26.0 L197.6 24.4 L209.7 24.1 L216.6 23.9 L224.3 20.7 L233.4 18.9 L238.7 18.0 L248.5 18.8 L258.2 21.0 L265.2 20.7 L269.8 19.9 L278.0 15.3 L282.0 15.3 L288.7 18.8 L295.9 14.9 L302.8 18.8 L314.2 17.8 L317.6 18.0 L310.9 27.3 L313.6 45.7 L311.5 60.0 L299.1 71.9 L300.6 86.4 L312.2 100.4 L324.0 116.6 L332.0 144.0 L337.5 160.9 L338.4 169.6 L335.4 185.2 L336.7 193.7 L334.5 204.2 L336.0 216.2 L329.3 224.1 L339.2 237.8 L339.9 246.0 L345.8 256.6 L353.6 253.2 L366.9 261.9 L374.3 273.9 L316.7 310.0 L268.3 347.4 L244.6 355.8 L226.0 357.7 L225.8 345.7 L217.9 342.5 L207.5 337.2 L203.5 328.3 L147.0 286.8 L90.4 245.4 L27.3 199.2 L27.5 174.5 L54.5 157.8 L71.3 155.0 L85.0 149.8 L91.4 140.3 L111.1 132.8 L111.7 118.7 L121.5 117.2 L129.0 110.1 L151.0 106.9 L154.2 99.5 L149.6 95.5 L143.9 75.4 L142.9 63.8 L144.4 56.8 Z" fill="#CFE6BE" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"></path>
+              <g fill="#1E6B3A" stroke="#FFFFFF" stroke-width="3">
+                <circle cx="195.1" cy="47.8" r="7"></circle>
+                <circle cx="263.7" cy="32.2" r="7"></circle>
+                <circle cx="276.5" cy="44.4" r="7"></circle>
+              </g>
+              <circle class="pulse" cx="219.1" cy="35.5" r="9" fill="none" stroke="#C7352A" stroke-width="3"></circle>
+              <circle cx="219.1" cy="35.5" r="9" fill="#C7352A" stroke="#FFFFFF" stroke-width="3"></circle>
+            </svg>
+            <div style="position: absolute; left: 14px; bottom: 14px; right: 14px; max-width: 280px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(15, 42, 29, 0.14); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+              <div style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #44594B">Planting site</span>
+                <span style="font-weight: 600; line-height: 1.3">Example initiative</span>
+              </div>
+              <span style="flex: none; background: #1E6B3A; color: #FFFFFF; font-size: 0.85rem; font-weight: 600; padding: 8px 14px; border-radius: 999px">Join</span>
             </div>
-            <div class="col-md-6 mb-4">
-                <div class="card text-center p-4 shadow">
-                    <div class="display-3 text-success mb-3">📣</div>
-                    <h3 class="h4 font-weight-bold mb-3 text-success">{% trans "Spread the Word" %}</h3>
-                    <p class="text-secondary mb-4">
-                        {% trans "Share our mission with your friends and family..." %}
-                    </p>
-                    <a onclick="copyLink()" class="btn btn-success font-weight-bold">
-                        {% trans "Share Now" %}
-                    </a>
-                </div>
-            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h3 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.01em">See every planting site on the map</h3>
+            <p style="margin: 0; color: #3F5547">Browse planting locations across Algeria on an interactive map. The map above is an illustration.</p>
+          </div>
         </div>
+
+        <!-- feature list -->
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 4vw, 36px)">
+          <div style="display: flex; gap: 16px">
+            <div style="flex: none; width: 48px; height: 48px; border-radius: 14px; background: #DDEBD3; display: flex; align-items: center; justify-content: center; color: #1E6B3A">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"></path><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"></path><path d="M12 12c0-2.5-2-4.5-5-4.5 0 2.5 2 4.5 5 4.5Z"></path></svg>
+            </div>
+            <div style="min-width: 0">
+              <h3 style="margin: 0 0 4px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em">Join with one click</h3>
+              <p style="margin: 0; color: #3F5547">Browse planting initiatives across the country and sign up for one in a single step.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 16px">
+            <div style="flex: none; width: 48px; height: 48px; border-radius: 14px; background: #DDEBD3; display: flex; align-items: center; justify-content: center; color: #1E6B3A">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1"></rect><rect x="13" y="3" width="8" height="6" rx="1"></rect><rect x="13" y="11" width="8" height="10" rx="1"></rect><rect x="3" y="15" width="8" height="6" rx="1"></rect></svg>
+            </div>
+            <div style="min-width: 0">
+              <h3 style="margin: 0 0 4px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em">Your volunteer dashboard</h3>
+              <p style="margin: 0; color: #3F5547">Track your contributions and keep your upcoming events in one place.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 16px">
+            <div style="flex: none; width: 48px; height: 48px; border-radius: 14px; background: #DDEBD3; display: flex; align-items: center; justify-content: center; color: #1E6B3A">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z"></path><path d="M10 21h4"></path></svg>
+            </div>
+            <div style="min-width: 0">
+              <h3 style="margin: 0 0 4px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em">Real-time notifications</h3>
+              <p style="margin: 0; color: #3F5547">Get alerts about new projects, role changes and voting outcomes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-</section>
+  </section>
+
+  <!-- LIFECYCLE -->
+  <section id="how" style="background: #0F2A1D; color: #EAF2E4; padding: clamp(56px, 10vw, 112px) 0">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(32px, 6vw, 56px)">
+      <div style="display: flex; flex-direction: column; gap: 16px; max-width: 680px">
+        <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">How it works</div>
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(1.9rem, 5.5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance">From idea to planting day in five steps.</h2>
+        <p style="margin: 0; color: #B9CDBE; max-width: 46ch">Every planting is reviewed by managers before it opens to volunteers. After that, Khadra moves it forward on schedule.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-rail">
+            <div class="step-icon" style="background: #1A3D2B"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#CFE6BE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.3 0-5.5-2.4-5.5-5.5C6.5 11 9.5 8 12 8s5.5 3 5.5 7.5c0 3.1-2.2 5.5-5.5 5.5Z"></path><path d="M12 8V5.5"></path><path d="M12 5.5c1-2 3-2.5 5-2-.5 2-2.5 3-5 2Z"></path></svg></div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
+            <div style="font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">Step 1</div>
+            <h3 style="margin: 4px 0 6px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; color: #EAF2E4">Someone proposes a planting</h3>
+            <p style="margin: 0; color: #B9CDBE; font-size: 0.98rem">A new tree-planting initiative is created and community managers are told about it right away.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail">
+            <div class="step-icon" style="background: #1A3D2B"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#CFE6BE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4h6v3H9z"></path><path d="M9 14l2 2 4-4"></path></svg></div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
+            <div style="font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">Step 2</div>
+            <h3 style="margin: 4px 0 6px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; color: #EAF2E4">Managers review it</h3>
+            <p style="margin: 0; color: #B9CDBE; font-size: 0.98rem">Managers vote yes or no. The initiative needs enough votes and a majority in favor.</p>
+            <span style="display: inline-block; margin-top: 10px; background: #9BD07A; color: #0F2A1D; font-size: 0.8rem; font-weight: 600; padding: 3px 12px; border-radius: 999px">7 days</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail">
+            <div class="step-icon" style="background: #1A3D2B"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#CFE6BE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
+            <div style="font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">Step 3</div>
+            <h3 style="margin: 4px 0 6px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; color: #EAF2E4">It gets a date</h3>
+            <p style="margin: 0; color: #B9CDBE; font-size: 0.98rem">Approved plantings are scheduled automatically. Nobody has to press a button.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail">
+            <div class="step-icon" style="background: #C7352A"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7"></path><circle cx="12" cy="8.5" r="5.5"></circle><path d="M12 14l-3-2M12 16l3-2"></path></svg></div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
+            <div style="font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">Step 4</div>
+            <h3 style="margin: 4px 0 6px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; color: #EAF2E4">Planting day</h3>
+            <p style="margin: 0; color: #B9CDBE; font-size: 0.98rem">At the start time the initiative goes live and volunteers get a notification.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail">
+            <div class="step-icon" style="background: #9BD07A"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0F2A1D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg></div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
+            <div style="font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9BD07A">Step 5</div>
+            <h3 style="margin: 4px 0 6px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; color: #EAF2E4">Done, with thanks</h3>
+            <p style="margin: 0; color: #B9CDBE; font-size: 0.98rem">When it ends, the initiative closes on its own and everyone is notified.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 16px; align-items: flex-start; border: 1px dashed #4A6B58; border-radius: 16px; padding: 18px 20px; max-width: 720px">
+        <div style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #3A1F1D; display: flex; align-items: center; justify-content: center; color: #F2B8B1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </div>
+        <div style="min-width: 0">
+          <div style="font-weight: 600; color: #EAF2E4">Not approved?</div>
+          <p style="margin: 4px 0 0; color: #B9CDBE; font-size: 0.98rem">If too few managers vote, or most of them say no, the initiative stops after step 2 and does not go ahead.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section id="roles" style="padding: clamp(56px, 10vw, 112px) 0">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(28px, 5vw, 48px)">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 640px">
+        <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">Two roles, one community</div>
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(1.9rem, 5.5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance">Everyone starts as a volunteer. Managers are chosen by managers.</h2>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: clamp(22px, 4vw, 32px); display: flex; flex-direction: column; gap: 14px">
+          <h3 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.6rem; letter-spacing: -0.015em">Volunteer</h3>
+          <ul style="margin: 0; padding-left: 20px; color: #3F5547; display: flex; flex-direction: column; gap: 8px">
+            <li>Sign up with email verification</li>
+            <li>Join planting initiatives</li>
+            <li>Follow your participation history</li>
+            <li>Request manager status when you are ready to help review</li>
+          </ul>
+        </div>
+        <div style="flex: 1 1 320px; min-width: 0; background: #DDEBD3; border-radius: 20px; padding: clamp(22px, 4vw, 32px); display: flex; flex-direction: column; gap: 14px">
+          <h3 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.6rem; letter-spacing: -0.015em">Manager</h3>
+          <ul style="margin: 0; padding-left: 20px; color: #2F4A3A; display: flex; flex-direction: column; gap: 8px">
+            <li>Approve or reject new initiatives</li>
+            <li>Vote on promotion requests from volunteers</li>
+            <li>See pending votes on a personal dashboard</li>
+            <li>Promotion requests are decided by a 7-day vote of existing managers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET INVOLVED -->
+  <section id="involved" style="background: #1E6B3A; color: #FFFFFF; padding: clamp(56px, 10vw, 112px) 0">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(28px, 5vw, 48px)">
+      <h2 style="margin: 0; max-width: 18ch; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 4.4rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Together, let's make Algeria green again.</h2>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 1 1 280px; min-width: 0; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.35rem">Designers</h3>
+          <p style="margin: 0; color: #E3F0E4">Khadra needs a brand identity and a logo. Your work will be seen by volunteers helping reforest Algeria.</p>
+        </div>
+        <div style="flex: 1 1 280px; min-width: 0; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.35rem">Developers</h3>
+          <p style="margin: 0; color: #E3F0E4">Fork the repository, create a feature branch and open a pull request. Contributions are welcome.</p>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+        <a class="btn" href="https://github.com/TonyXdZ/khadra" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; background: #FFFFFF; color: #0F2A1D; border-radius: 999px; text-decoration: none; font-weight: 600">View the project on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</div>
 {% endblock content %}
-{% block scripts %}
-    <!-- jQuery, Popper, Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
-    <script>
-    function copyLink() {
-        navigator.clipboard.writeText(window.location.href)
-        .then(() => alert('Thanks! Link copied to clipboard 😍'))
-        .catch(err => alert('Failed to copy link.'));
-    }
-    </script>
-{% endblock scripts %}
-</body>
-</html>

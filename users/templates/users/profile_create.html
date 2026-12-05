@@ -1,72 +1,126 @@
-
 {% extends "core/base.html" %}
-{% load static i18n crispy_forms_tags leaflet_tags %}
-{% get_current_language as LANGUAGE_CODE %}
-{% block title %}{% trans "Welcome to Khadra, Lets make Algeria green again." %}{% endblock title %}
+{% load static crispy_forms_tags leaflet_tags %}
+
+{% block title %}Complete your Khadra profile{% endblock title %}
+
 {% block css %}
 {{ block.super }}
 {% leaflet_css plugins="forms" %}
 <link rel="stylesheet" href="{% static 'css/location_toggle.css' %}">
+<style>
+.card-profile {
+  background: #FFFFFF;
+  border: 1px solid #DCE6D2;
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 32px);
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  gap: 4px;
+  border: 1.5px solid #B9CDB0;
+  border-radius: 999px;
+  background: #F3F6EF;
+}
+.seg label {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  font: 600 0.95rem 'Figtree', system-ui, sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  transition: all 0.15s ease;
+}
+.seg input[type="radio"] {
+  display: none;
+}
+.seg label.active {
+  background: #0F2A1D !important;
+  color: #F3F6EF !important;
+}
+.seg label:not(.active) {
+  background: transparent !important;
+  color: #0F2A1D !important;
+}
+</style>
 {% endblock css %}
-{% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h2 class="text-center mt-4">Welcome to Khadra</h2>
-            <div class="form-container m-3 m-md-4 m-lg-5">
-                <form method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    
-                    <!-- Manual form rendering starts -->
-                    {% for hidden in form.hidden_fields %}
-                        {{ hidden }}
-                    {% endfor %}
-                    
-                    <!-- Render other fields normally -->
-                    {% for field in form.visible_fields %}
-                        {% if field.name != 'geo_location' and field.name != 'city' and field.name != 'location_type' %}
-                            {{ field|as_crispy_field }}
-                        {% endif %}
-                    {% endfor %}
 
-                    <!-- Location Type Toggle Selector -->
-                    <div class="location-toggle mb-2">
-                        <label class="toggle-btn active" id="city-btn">
-                            <input class="toggle-input" type="radio" name="location_type" value="city" checked>
-                            {% trans "Select City" %}
-                        </label>
-                        <label class="toggle-btn" id="geo-btn">
-                            <input class="toggle-input" type="radio" name="location_type" value="geo">
-                            {% trans "Use Map Location" %}
-                        </label>
-                    </div>
-                    {% if form.geo_location.errors %}
-                        {% for error in form.geo_location.errors %}
-                            <div class="text-danger text-center font-weight-bold">{{ error }}</div>
-                        {% endfor %}
-                    {% endif %}
-                    
-                    <!-- City Field -->
-                    <div id="city-field">
-                        {{ form.city|as_crispy_field }}
-                    </div>
-                    
-                    <!-- Geo Location Field -->
-                    <div id="geo-location-field">
-                        <div class="container-fluid">
-                            {{ form.geo_location }}
-                        </div>
-                        <small class="form-text text-muted">{% trans "Click on the map to select your location" %}</small>
-                    </div>
-                    
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
-                        <button type="submit" class="btn btn-success btn-lg px-5">{% trans "Sign up" %}</button>
-                    </div>
-                </form>
-            </div>
+{% block content %}
+<main style="max-width: 760px; margin: 40px auto; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(22px, 4vw, 32px)">
+
+  <!-- Header Section -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <svg width="120" height="44" viewBox="0 0 120 44" aria-hidden="true">
+      <path d="M4 40H116" stroke="#1E6B3A" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M24 40V28M60 40V22M96 40V30" stroke="#5B4A3A" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M24 30c0-8 5-13 14-13 0 8-5 13-14 13Z" fill="#47A464"></path>
+      <path d="M60 24c0-10 6-17 18-17 0 10-6 17-18 17Z" fill="#2E8B4E"></path>
+      <path d="M96 32c0-7 4-12 12-12 0 7-4 12-12 12Z" fill="#9BD07A"></path>
+    </svg>
+    <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Welcome! Tell us about you.</h1>
+    <p style="margin: 0; color: #3F5547; max-width: 52ch">Your account is ready. Add a few details so organizers can find planting sites near you.</p>
+  </div>
+
+  <!-- Form Section -->
+  <form method="POST" enctype="multipart/form-data" class="card-profile" style="display: flex; flex-direction: column; gap: 24px">
+    {% csrf_token %}
+    
+    {% for hidden in form.hidden_fields %}
+      {{ hidden }}
+    {% endfor %}
+    
+    {% for field in form.visible_fields %}
+      {% if field.name != 'geo_location' and field.name != 'city' and field.name != 'location_type' %}
+        {{ field|as_crispy_field }}
+      {% endif %}
+    {% endfor %}
+
+    <!-- Location Selection -->
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <span style="font-weight: 600; font-size: 0.92rem">Your location</span>
+      
+      <div class="seg" role="group" aria-label="Location Type Selection" style="align-self: flex-start">
+        <label class="toggle-btn active" id="city-btn">
+          <input class="toggle-input" type="radio" name="location_type" value="city" checked>
+          Select city
+        </label>
+        <label class="toggle-btn" id="geo-btn">
+          <input class="toggle-input" type="radio" name="location_type" value="geo">
+          Use map location
+        </label>
+      </div>
+
+      {% if form.geo_location.errors %}
+        {% for error in form.geo_location.errors %}
+          <div class="text-danger font-weight-bold" style="font-size: 0.85rem">{{ error }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- City Selection -->
+      <div id="city-field">
+        {{ form.city|as_crispy_field }}
+      </div>
+
+      <!-- Map Location Selection -->
+      <div id="geo-location-field">
+        <div style="border-radius: 16px; overflow: hidden; border: 1.5px solid #B9CDB0">
+          {{ form.geo_location }}
         </div>
+        <span class="hint" style="font-size: 0.85rem; color: #44594B; margin-top: 6px; display: block">Click on the map to select your location.</span>
+      </div>
     </div>
-</div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 10px">
+      <button class="btn btn-solid" type="submit" style="min-height: 52px; background: #1E6B3A; color: #FFFFFF; border-radius: 999px; padding: 0 28px; border: none; font-weight: 600; font-family: 'Figtree', system-ui, sans-serif">Finish sign up</button>
+    </div>
+  </form>
+
+</main>
 {% endblock content %}
 
 {% block scripts %}

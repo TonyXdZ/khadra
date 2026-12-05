@@ -1,218 +1,134 @@
 {% extends "core/base.html" %}
-{% load static i18n leaflet_tags %}
-{% get_current_language as LANGUAGE_CODE %}
-{% block title %}{% trans "Initiatives in Khadra" %}{% endblock title %}
+{% load static leaflet_tags %}
+
+{% block title %}Khadra initiatives{% endblock title %}
 
 {% block content %}
-<div class="container-fluid py-5 bg-light">
-    <div class="row justify-content-center mb-3">
-        <!-- Page Header -->
-        <h2 class="mb-4 text-center">
-            <i class="fa-solid fa-tree" style="color: #07ab38;"></i>
-            {% trans "Initiatives in Khadra" %}
-        </h2>
+<main style="max-width: 1120px; margin: 0 auto; padding: clamp(28px, 6vw, 56px) 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(24px, 4vw, 36px)">
+
+  <!-- Top Hero Header -->
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 640px">
+      <div style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E6B3A">Initiatives</div>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 7vw, 4rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance">Find a planting near you.</h1>
+      <p style="margin: 0; color: #3F5547">Sites are sorted by distance from your city.</p>
     </div>
-    <hr>
-    {% if initiatives %}
-        <!-- Initiatives Grid -->
-        <div class="row">
-            {% for initiative in initiatives %}
-                <!-- Single Initiative Card -->
-                <div class="col-12 col-md-6 col-xl-4 mb-4 d-flex">
-                    <div class="card h-100 shadow-sm border-0 w-100" style="transition: all 0.3s ease; border-radius: 15px;">
-                        <a href="{% url 'initiative-detail' initiative.id %}" class="text-decoration-none text-dark">
-                            <!-- Card Header with Colored Top Border -->
-                            {% if initiative.status == 'under_review' %}
-                                <div class="card-header bg-warning text-white border-0 rounded-top" style="border-radius: 15px 15px 0 0 !important;">
-                            {% elif initiative.status == 'upcoming' %}
-                                <div class="card-header bg-info text-white border-0 rounded-top" style="border-radius: 15px 15px 0 0 !important;">
-                            {% elif initiative.status == 'ongoing' %}
-                                <div class="card-header bg-success text-white border-0 rounded-top" style="border-radius: 15px 15px 0 0 !important;">
-                            {% endif %}
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <!-- Initiative ID with Enhanced Styling -->
-                                    <h5 class="mb-0 font-weight-bold">
-                                        <i class="fas fa-hashtag mr-2"></i>
-                                        {% trans "Initiative" %} {{ initiative.id }}
-                                    </h5>
-                                    
-                                    <!-- Status Icon -->
-                                    {% if initiative.status == 'under_review' %}
-                                        <i class="fas fa-clock fa-lg"></i>
-                                    {% elif initiative.status == 'upcoming' %}
-                                        <i class="fas fa-calendar-plus fa-lg"></i>
-                                    {% elif initiative.status == 'ongoing' %}
-                                        <i class="fas fa-play-circle fa-lg"></i>
-                                    {% endif %}
-                                </div>
-                                
-                                <!-- Status Text -->
-                                <small class="d-block mt-2 font-weight-light">
-                                    {% if initiative.status == 'under_review' %}
-                                        {% trans "Under Review" %}
-                                    {% elif initiative.status == 'upcoming' %}
-                                        {% trans "Upcoming" %}
-                                    {% elif initiative.status == 'ongoing' %}
-                                        {% trans "Ongoing" %}
-                                    {% endif %}
-                                </small>
-                            </div>
+    {% if user.is_authenticated %}
+    <a class="btn btn-solid" href="{% url 'create-initiative' %}" style="background: #1E6B3A; color: #FFFFFF; border-radius: 999px; padding: 0 24px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Create an initiative
+    </a>
+    {% endif %}
+  </div>
 
-                            <div class="card-body p-4">
-                                <!-- Location & Distance Section -->
-                                <div class="row mb-4">
-                                    <div class="col-12">
-                                        <div class="bg-light rounded p-3 border-left border-primary" style="border-left-width: 3px !important;">
-                                            <h6 class="text-primary mb-2 font-weight-bold">
-                                                <i class="fas fa-map-marker-alt mr-2"></i>
-                                                {% trans "Location" %}
-                                            </h6>
-                                            <p class="mb-1 h6 text-dark">{{ initiative.city }}</p>
-                                            {% if initiative.distance %}
-                                                <small class="text-info font-weight-bold">
-                                                    <i class="fas fa-road mr-1"></i>
-                                                    {{ initiative.distance.km|floatformat:1 }} km {% trans "away" %}
-                                                </small>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                </div>
+  <!-- Status Filters -->
+  <div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 10px">
+    <a href="?status=all" class="chip {% if not current_status or current_status == 'all' %}chip-on{% else %}chip-off{% endif %}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 0.95rem 'Figtree', system-ui, sans-serif; border: 1.5px solid #0F2A1D; {% if not current_status or current_status == 'all' %}background: #0F2A1D; color: #F3F6EF;{% else %}background: transparent; color: #0F2A1D;{% endif %}">
+      All <span style="opacity: 0.75">{{ status_counts.all|default:initiatives.count }}</span>
+    </a>
+    <a href="?status=under_review" class="chip {% if current_status == 'under_review' %}chip-on{% else %}chip-off{% endif %}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 0.95rem 'Figtree', system-ui, sans-serif; border: 1.5px solid #0F2A1D; {% if current_status == 'under_review' %}background: #0F2A1D; color: #F3F6EF;{% else %}background: transparent; color: #0F2A1D;{% endif %}">
+      Under review <span style="opacity: 0.75">{{ status_counts.under_review|default:0 }}</span>
+    </a>
+    <a href="?status=upcoming" class="chip {% if current_status == 'upcoming' %}chip-on{% else %}chip-off{% endif %}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 0.95rem 'Figtree', system-ui, sans-serif; border: 1.5px solid #0F2A1D; {% if current_status == 'upcoming' %}background: #0F2A1D; color: #F3F6EF;{% else %}background: transparent; color: #0F2A1D;{% endif %}">
+      Upcoming <span style="opacity: 0.75">{{ status_counts.upcoming|default:0 }}</span>
+    </a>
+    <a href="?status=ongoing" class="chip {% if current_status == 'ongoing' %}chip-on{% else %}chip-off{% endif %}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 0.95rem 'Figtree', system-ui, sans-serif; border: 1.5px solid #0F2A1D; {% if current_status == 'ongoing' %}background: #0F2A1D; color: #F3F6EF;{% else %}background: transparent; color: #0F2A1D;{% endif %}">
+      Ongoing <span style="opacity: 0.75">{{ status_counts.ongoing|default:0 }}</span>
+    </a>
+  </div>
 
-                                <!-- Date & Time Section -->
-                                <div class="row mb-4">
-                                    <div class="col-12">
-                                        <div class="bg-light rounded p-3 border-left border-warning" style="border-left-width: 3px !important;">
-                                            <h6 class="text-warning mb-2 font-weight-bold">
-                                                <i class="fas fa-calendar-day mr-2"></i>
-                                                {% trans "Event Date" %}
-                                            </h6>
-                                            <p class="mb-1 h6 text-dark">
-                                                {{ initiative.scheduled_datetime|date:"M d, Y" }}
-                                            </p>
-                                            <small class="text-muted font-weight-bold">
-                                                <i class="fas fa-clock mr-1"></i>
-                                                {{ initiative.scheduled_datetime|time:"H:i" }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
+  <!-- Initiatives Grid -->
+  {% if initiatives %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px">
+      {% for initiative in initiatives %}
+        <a class="icard" href="{% url 'initiative-detail' initiative.id %}" style="display: flex; flex-direction: column; gap: 18px; background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: 22px; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; color: inherit;">
+          
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+            {% if initiative.status == 'under_review' %}
+              <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #FBEFD0; color: #6B4700">Under review</span>
+            {% elif initiative.status == 'upcoming' %}
+              <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #D9E8F7; color: #1B4A75">Upcoming</span>
+            {% elif initiative.status == 'ongoing' %}
+              <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #DDEBD3; color: #17502C">Ongoing</span>
+            {% else %}
+              <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #F3F6EF; color: #0F2A1D">{{ initiative.get_status_display }}</span>
+            {% endif %}
+            <span style="font-size: 0.85rem; color: #44594B">Initiative {{ initiative.id }}</span>
+          </div>
 
-                                <!-- Volunteer Count Section -->
-                                <div class="row">
-                                    <div class="col-12">
-                                        <div class="bg-success text-white rounded p-3 text-center">
-                                            <div class="d-flex align-items-center justify-content-center">
-                                                <i class="fas fa-users fa-2x mr-3"></i>
-                                                <div>
-                                                    <h4 class="mb-0 font-weight-bold">{{ initiative.volunteers.count }}</h4>
-                                                    <small class="font-weight-light">{% trans "volunteers" %}</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.7rem; line-height: 1.1; letter-spacing: -0.02em">{{ initiative.city }}</h2>
 
-                            <!-- Card Footer -->
-                            <div class="card-footer bg-transparent border-0 text-center p-3">
-                                <small class="text-muted font-weight-bold">
-                                    <i class="fas fa-eye mr-2"></i>
-                                    {% trans "Click to view details" %}
-                                </small>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-
-        <!-- Pagination -->
-        {% if is_paginated %}
-            <div class="row">
-                <div class="col-12">
-                    <nav aria-label="Notifications pagination">
-                        <ul class="pagination justify-content-center">
-                            {% if page_obj.has_previous %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page=1" aria-label="First">
-                                        <span aria-hidden="true">&laquo;&laquo;</span>
-                                    </a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
-                                        <span aria-hidden="true">&laquo;</span>
-                                    </a>
-                                </li>
-                            {% endif %}
-
-                            {% for num in page_obj.paginator.page_range %}
-                                {% if page_obj.number == num %}
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ num }}</span>
-                                    </li>
-                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                                    <li class="page-item">
-                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-
-                            {% if page_obj.has_next %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
-                                        <span aria-hidden="true">&raquo;</span>
-                                    </a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
-                                        <span aria-hidden="true">&raquo;&raquo;</span>
-                                    </a>
-                                </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; color: #2F4A3A; font-size: 0.97rem">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+              <span>{{ initiative.scheduled_datetime|date:"D, M j, Y" }}</span>
             </div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              <span>{{ initiative.scheduled_datetime|time:"H:i" }}</span>
+            </div>
+            {% if initiative.distance %}
+            <div style="display: flex; align-items: center; gap: 10px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+              <span>{{ initiative.distance.km|floatformat:1 }} km away</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <div style="border-top: 1px solid #E4EDDC; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+            {% if initiative.status != 'under_review' %}
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 0.92rem">
+                <span style="font-weight: 600">{{ initiative.volunteers.count }} volunteers joined</span>
+                <span style="color: #44594B">of {{ initiative.required_volunteers }}</span>
+              </div>
+              <div style="height: 8px; border-radius: 999px; background: #E4EFD8; overflow: hidden">
+                <div style="height: 100%; border-radius: 999px; background: #1E6B3A; width: {% if initiative.required_volunteers %}{% widthratio initiative.volunteers.count initiative.required_volunteers 100 %}{% else %}0{% endif %}%"></div>
+              </div>
+            {% else %}
+              <div style="font-size: 0.92rem; color: #44594B">Volunteers can join once managers approve it.</div>
+            {% endif %}
+
+            <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #1E6B3A; font-size: 0.95rem; margin-top: 4px;">
+              View details
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </div>
+          </div>
+
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+      <nav aria-label="Pages" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 8px">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page" style="min-width: 44px; height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid #B9CDB0; text-decoration: none; color: inherit;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(180deg);"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
         {% endif %}
 
-    {% else %}
-        <!-- Enhanced Empty State -->
-        <div class="row justify-content-center">
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-lg text-center" style="border-radius: 20px;">
-                    <div class="card-body p-5">
-                        <div class="mb-4">
-                            <i class="fas fa-seedling fa-5x text-muted opacity-50"></i>
-                        </div>
-                        <h3 class="h4 text-dark font-weight-bold mb-3">
-                            {% trans "No initiatives found" %}
-                        </h3>
-                        <p class="text-muted lead mb-4">
-                            {% trans "There are currently no initiatives." %}
-                        </p>
-                        <div class="bg-light rounded p-3">
-                            <small class="text-muted">
-                                <i class="fas fa-info-circle mr-2"></i>
-                                {% trans "Check back soon for new environmental initiatives in your area" %}
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span style="min-width: 44px; height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #1E6B3A; color: #FFFFFF; font-weight: 600" aria-current="page">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a href="?page={{ num }}" style="min-width: 44px; height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid #B9CDB0; text-decoration: none; color: inherit; font-weight: 600">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" aria-label="Next page" style="min-width: 44px; height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid #B9CDB0; text-decoration: none; color: inherit;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+        {% endif %}
+      </nav>
     {% endif %}
-</div>
 
-<!-- Hover Effects Using Bootstrap Classes Only -->
-<style>
-.card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 1rem 3rem rgba(0,0,0,0.175) !important;
-}
+  {% else %}
+    <div style="background: #FFFFFF; border: 1px solid #DCE6D2; border-radius: 20px; padding: 48px 24px; text-center: center; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+      <h3 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem;">No initiatives found</h3>
+      <p style="margin: 0; color: #3F5547;">There are currently no initiatives matching your criteria.</p>
+    </div>
+  {% endif %}
 
-.page-link:hover {
-    background-color: #28a745 !important;
-    color: white !important;
-}
-</style>
+</main>
 {% endblock content %}
